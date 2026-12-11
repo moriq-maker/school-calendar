@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { TimetableGrid } from "@/components/TimetableGrid";
+import { TodayLessons } from "@/components/TodayLessons";
 import { getClass } from "@/lib/data/classes";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
 import { fiscalYearOf, termOf } from "@/lib/term";
@@ -23,18 +24,19 @@ export default async function TimetablePage({
 
   const today = todayJst();
   const secondStart = await getSecondTermStart(fiscalYearOf(today));
-  const term: Term =
-    termParam === "first" || termParam === "second" ? termParam : termOf(today, secondStart);
+  const current = termOf(today, secondStart);
+  const term: Term = termParam === "first" || termParam === "second" ? termParam : current;
   const slots = await getTimetable(classId, term);
   const base = `/c/${classId}/timetable`;
 
   return (
     <main>
-      <div style={{ display: "flex", gap: 12, margin: "8px 0" }}>
-        <Link href={`${base}?term=first`} style={{ fontWeight: term === "first" ? "bold" : "normal" }}>前期</Link>
-        <Link href={`${base}?term=second`} style={{ fontWeight: term === "second" ? "bold" : "normal" }}>後期</Link>
+      {term === current && slots.length > 0 && <TodayLessons slots={slots} today={today} />}
+      <div className="seg" role="group" aria-label="学期">
+        <Link href={`${base}?term=first`} aria-current={term === "first"}>前期</Link>
+        <Link href={`${base}?term=second`} aria-current={term === "second"}>後期</Link>
       </div>
-      <TimetableGrid slots={slots} today={todayWeekday(today)} />
+      <TimetableGrid slots={slots} today={term === current ? todayWeekday(today) : null} />
     </main>
   );
 }

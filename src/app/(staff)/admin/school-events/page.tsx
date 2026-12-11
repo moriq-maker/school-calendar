@@ -12,7 +12,7 @@ export const dynamic = "force-dynamic";
 export default async function SchoolEventsPage() {
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
-  if (ctx.role !== "admin") return <main style={{ padding: 16 }}><p>権限がありません。</p></main>;
+  if (ctx.role !== "admin") return <main className="notice"><p>管理者だけが開けるページです。</p></main>;
   const fy = fiscalYearOf(todayJst());
   const supabase = await createServerSupabase();
   const { data } = await supabase
@@ -23,9 +23,10 @@ export default async function SchoolEventsPage() {
     .lte("start_date", `${fy + 1}-03-31`)
     .order("start_date");
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <Link href="/admin">← 戻る</Link>
-      <h1 style={{ fontSize: 20 }}>全校共通行事</h1>
+    <main>
+      <Link className="back" href="/admin">← 管理者メニューに戻る</Link>
+      <h1 className="h1">全校共通の行事</h1>
+      <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 12 }}>ここに入れた予定は、すべてのクラスの年間スケジュールに表示されます。</p>
       <EventEditor classId={null} events={(data ?? []).map(toEvent)} />
     </main>
   );

@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { ClassTabs } from "@/components/ClassTabs";
 import { RememberClass } from "@/components/RememberClass";
 import { getClass } from "@/lib/data/classes";
+import { deptClass } from "@/lib/departments";
 
 export const dynamic = "force-dynamic";
 
@@ -16,27 +18,26 @@ export default async function ClassLayout({
 
   if (!cls) {
     return (
-      <main style={{ padding: 16 }}>
+      <main className="shell notice">
         <p>クラスが見つかりません。</p>
-        <Link href="/classes">クラスを選びなおす</Link>
+        <p><Link href="/classes">クラスを選びなおす</Link></p>
       </main>
     );
   }
 
   return (
-    <div style={{ maxWidth: 640, margin: "0 auto", padding: "0 12px" }}>
+    <div className={deptClass(cls.departmentName)}>
       <RememberClass classId={cls.id} />
-      <header style={{ padding: "12px 0" }}>
-        <strong>
-          {cls.departmentName} {cls.grade}年
-        </strong>{" "}
-        <Link href="/classes" style={{ fontSize: 13 }}>クラスを変更</Link>
-        <nav style={{ display: "flex", gap: 16, marginTop: 8 }}>
-          <Link href={`/c/${cls.id}/schedule`}>年間スケジュール</Link>
-          <Link href={`/c/${cls.id}/timetable`}>時間割</Link>
-        </nav>
+      <header className="class-head">
+        <div className="class-head-inner">
+          <div className="class-name">
+            <h1>{cls.departmentName} {cls.grade}年</h1>
+            <Link href="/classes">クラスを変更</Link>
+          </div>
+          <ClassTabs classId={cls.id} />
+        </div>
       </header>
-      {children}
+      <div className="shell page">{children}</div>
     </div>
   );
 }

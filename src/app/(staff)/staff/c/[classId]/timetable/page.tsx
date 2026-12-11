@@ -4,6 +4,7 @@ import { TimetableEditor } from "@/components/SlotForm";
 import { getStaffContext } from "@/lib/auth";
 import { getClass } from "@/lib/data/classes";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
+import { deptClass } from "@/lib/departments";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayJst } from "@/lib/today";
 import type { Term } from "@/lib/types";
@@ -22,10 +23,10 @@ export default async function StaffTimetable({
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
   if (ctx.role !== "admin" && !ctx.classIds.includes(classId)) {
-    return <main style={{ padding: 16 }}><p>権限がありません。</p><Link href="/staff">戻る</Link></main>;
+    return <main className="notice"><p>このクラスを編集する権限がありません。</p><p><Link href="/staff">担当クラスに戻る</Link></p></main>;
   }
   const cls = await getClass(classId);
-  if (!cls) return <main style={{ padding: 16 }}><p>クラスが見つかりません。</p></main>;
+  if (!cls) return <main className="notice"><p>クラスが見つかりません。</p><p><Link href="/staff">戻る</Link></p></main>;
 
   const today = todayJst();
   const term: Term =
@@ -36,12 +37,12 @@ export default async function StaffTimetable({
   const base = `/staff/c/${classId}/timetable`;
 
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <Link href="/staff">← 戻る</Link>
-      <h1 style={{ fontSize: 20 }}>{cls.departmentName} {cls.grade}年 時間割</h1>
-      <div style={{ display: "flex", gap: 12, margin: "8px 0" }}>
-        <Link href={`${base}?term=first`} style={{ fontWeight: term === "first" ? "bold" : "normal" }}>前期</Link>
-        <Link href={`${base}?term=second`} style={{ fontWeight: term === "second" ? "bold" : "normal" }}>後期</Link>
+    <main className={deptClass(cls.departmentName)}>
+      <Link className="back" href="/staff">← 担当クラスに戻る</Link>
+      <h1 className="h1">{cls.departmentName} {cls.grade}年　時間割</h1>
+      <div className="seg" role="group" aria-label="学期">
+        <Link href={`${base}?term=first`} aria-current={term === "first"}>前期</Link>
+        <Link href={`${base}?term=second`} aria-current={term === "second"}>後期</Link>
       </div>
       <TimetableEditor key={term} classId={classId} term={term} slots={slots} />
     </main>

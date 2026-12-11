@@ -10,21 +10,25 @@ export default async function HistoryPage({ params }: { params: Promise<{ classI
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
   if (ctx.role !== "admin" && !ctx.classIds.includes(classId)) {
-    return <main style={{ padding: 16 }}><p>権限がありません。</p><Link href="/staff">戻る</Link></main>;
+    return <main className="notice"><p>このクラスの履歴を見る権限がありません。</p><p><Link href="/staff">担当クラスに戻る</Link></p></main>;
   }
   const entries = await listChangeLog(classId);
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <Link href="/staff">← 戻る</Link>
-      <h1 style={{ fontSize: 20 }}>変更履歴</h1>
+    <main>
+      <Link className="back" href="/staff">← 担当クラスに戻る</Link>
+      <h1 className="h1">変更履歴</h1>
       {entries.length === 0 ? (
-        <p>履歴はありません。</p>
+        <div className="empty"><strong>履歴は、まだありません</strong>予定や時間割を直すと、ここに記録されます。</div>
       ) : (
-        <ul style={{ listStyle: "none", padding: 0 }}>
+        <ul className="list panel" style={{ padding: "0 16px" }}>
           {entries.map((e, i) => (
-            <li key={i} style={{ padding: "8px 0", borderBottom: "1px solid #eee" }}>
-              <small>{new Date(e.at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo" })} ・ {e.userEmail}</small>
-              <div>{e.summary}</div>
+            <li key={i}>
+              <div className="grow">
+                <div className="t">{e.summary}</div>
+                <div className="s">
+                  {new Date(e.at).toLocaleString("ja-JP", { timeZone: "Asia/Tokyo", month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit" })}　{e.userEmail}
+                </div>
+              </div>
             </li>
           ))}
         </ul>
