@@ -14,6 +14,7 @@ export default async function AdminHome() {
       <h1 className="h1">管理者メニュー</h1>
       <div className="menu">
         <Link href="/admin/teachers">先生のアカウントと担当クラス</Link>
+        <Link href="/admin/history">全クラスの変更履歴</Link>
         <Link href="/admin/school-events">全校共通の行事</Link>
         <Link href="/admin/year">年度と学期の設定</Link>
       </div>
