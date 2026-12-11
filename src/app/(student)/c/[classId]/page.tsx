@@ -23,7 +23,7 @@ export default async function TodayPage({ params }: { params: Promise<{ classId:
   const groups = groupUpcoming(mergeEvents(classEvents, schoolEvents), today, 14);
 
   return (
-    <main>
+    <main className="today-grid">
       <TodayLessons slots={slots} today={today} now={nowHhmmJst()} />
       <UpcomingEvents groups={groups} today={today} moreHref={`/c/${classId}/schedule?view=calendar`} />
     </main>
