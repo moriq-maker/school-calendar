@@ -41,6 +41,7 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
     <main className="shell">
       <h1 className="picker-title">自分のクラスを選ぶ</h1>
       <p className="picker-lead">選んだクラスは、この端末に覚えておきます。</p>
+      <div className="picker-grid">
       {departments.map((name) => (
         <section key={name} className={`dept-card ${deptClass(name)}`}>
           <h2>{name}</h2>
@@ -56,6 +57,7 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
           </div>
         </section>
       ))}
+      </div>
     </main>
   );
 }
