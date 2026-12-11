@@ -9,3 +9,13 @@
 - `feature/<機能名>`: 機能ごとのブランチ。`dev` から切り、`dev` へPRする
 
 フロー: `dev` から `feature/*` を作成 → 実装 → `dev` へPR → GitHubで確認・承認 → マージ
+
+## 開発
+
+```bash
+npm install
+cp .env.example .env.local   # Supabase の URL と anon key を設定
+npm run dev                  # 開発サーバー
+npm test                     # テスト (Vitest)
+npm run build                # 本番ビルド
+```
