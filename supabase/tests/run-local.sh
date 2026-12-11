@@ -14,6 +14,7 @@ psql -X -q -d "$DB" -c "do \$\$ begin
 end \$\$" 
 sed -e '/^create role/d' tests/stub_supabase.sql | run -f -
 run -f migrations/0001_init.sql
+run -f migrations/0002_change_log_email.sql
 run -f seed.sql
 run -f tests/rls.test.sql 2>&1
 echo "ALL DB TESTS PASSED"
