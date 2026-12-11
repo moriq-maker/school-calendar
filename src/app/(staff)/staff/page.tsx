@@ -29,7 +29,7 @@ export default async function StaffHome() {
           管理者に、担当クラスの設定を頼んでください。
         </div>
       ) : (
-        mine.map((c) => (
+        <div className="staff-grid">{mine.map((c) => (
           <section key={c.id} className={`dept-card ${deptClass(c.departmentName)}`}>
             <h2>{c.departmentName} {c.grade}年</h2>
             <div className="actions">
@@ -38,7 +38,7 @@ export default async function StaffHome() {
               <Link className="btn small" href={`/staff/c/${c.id}/history`}>変更履歴</Link>
             </div>
           </section>
-        ))
+        ))}</div>
       )}
     </main>
   );
