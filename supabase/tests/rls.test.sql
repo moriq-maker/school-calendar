@@ -137,3 +137,19 @@ begin
   if after <= before then raise exception 'FAIL: updated_at not touched'; end if;
   raise notice 'ok: updated_at is touched on update';
 end $$;
+
+-- 7. シラバス: 誰でも読めて、書けるのは管理者だけ
+reset role;
+insert into syllabi (class_id, subject, term) select own_class, 'テスト科目', 'second' from ctx;
+select pg_temp.act_as(null);
+select pg_temp.check_that(exists (select 1 from syllabi where subject = 'テスト科目'), 'anyone can read syllabi');
+select pg_temp.check_that(
+  pg_temp.denied($$insert into syllabi (class_id, subject, term) select own_class, 'x', 'first' from ctx$$),
+  'anon cannot write syllabi');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
+select pg_temp.check_that(
+  pg_temp.denied($$insert into syllabi (class_id, subject, term) select own_class, 'y', 'first' from ctx$$),
+  'teacher cannot write syllabi');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1');
+insert into syllabi (class_id, subject, term) select other_class, 'admin科目', 'first' from ctx;
+select pg_temp.check_that(exists (select 1 from syllabi where subject = 'admin科目'), 'admin can write syllabi');
