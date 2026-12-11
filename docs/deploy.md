@@ -6,6 +6,7 @@
 2. SQL エディタで、次の順に実行する。
    1. `supabase/migrations/0001_init.sql`
    2. `supabase/migrations/0002_change_log_email.sql`
+   3. `supabase/migrations/0003_harden_functions.sql`
 3. 実データを入れる前の動作確認には `supabase/seed.sql`（仮データ）を使える。本番では実行しない。
 4. Authentication → Providers で Email を有効にし、「Confirm email」はオフ（先生のアカウントは管理者が作るため）。
 5. Project Settings → API から次の値を控える。
