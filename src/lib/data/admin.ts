@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getAdminContext } from "@/lib/auth";
-import { DEPARTMENT_YEARS } from "@/lib/departments";
+import { CLOSED_DEPARTMENTS, DEPARTMENT_YEARS } from "@/lib/departments";
 import { nextYearClasses } from "@/lib/rollover";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { createServerSupabase } from "@/lib/supabase/server";
@@ -65,7 +65,7 @@ export async function rolloverYear(fromYear: number): Promise<{ ok: true; create
   const prev = (rows as unknown as { id: string; grade: number; fiscal_year: number; departments: { name: string } }[]).map(
     (r): ClassInfo => ({ id: r.id, departmentName: r.departments.name, grade: r.grade, fiscalYear: r.fiscal_year }),
   );
-  const next = nextYearClasses(prev, DEPARTMENT_YEARS);
+  const next = nextYearClasses(prev, DEPARTMENT_YEARS, CLOSED_DEPARTMENTS);
 
   const { data: deps } = await supabase.from("departments").select("id, name");
   const idByName = new Map((deps ?? []).map((d) => [d.name as string, d.id as string]));

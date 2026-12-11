@@ -1,6 +1,7 @@
 /** 学科ごとの修業年限（学校サイトより）。インテリアデザイン科は2027年度新設。表示順もこの並び。 */
 export const DEPARTMENT_YEARS: Record<string, number> = {
   "ITエンジニア科": 3,
+  "ITスペシャリスト科": 4,
   "情報システム科": 2,
   "ゲームクリエイター科": 3,
   "総合デザイン科": 3,
@@ -9,8 +10,12 @@ export const DEPARTMENT_YEARS: Record<string, number> = {
   "建築士専攻科": 1,
 };
 
+/** 募集を停止した学科。進級は続くが、新年度に1年生は作らない。 */
+export const CLOSED_DEPARTMENTS: readonly string[] = ["ITスペシャリスト科"];
+
 const COLOR_CLASS: Record<string, string> = {
   "ITエンジニア科": "dept-it",
+  "ITスペシャリスト科": "dept-it",
   "情報システム科": "dept-is",
   "ゲームクリエイター科": "dept-game",
   "総合デザイン科": "dept-design",

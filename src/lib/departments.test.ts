@@ -7,6 +7,13 @@ describe("sortDepartments", () => {
   });
 });
 
+describe("ITスペシャリスト科", () => {
+  it("sorts right after ITエンジニア科 and shares its color", () => {
+    expect(sortDepartments(["情報システム科", "ITスペシャリスト科", "ITエンジニア科"])).toEqual(["ITエンジニア科", "ITスペシャリスト科", "情報システム科"]);
+    expect(deptClass("ITスペシャリスト科")).toBe("dept-it");
+  });
+});
+
 describe("deptClass", () => {
   it("returns a class per department and empty for unknown", () => {
     expect(deptClass("ITエンジニア科")).toBe("dept-it");
