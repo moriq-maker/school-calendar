@@ -1,4 +1,5 @@
 import { groupEventsByMonth, isRecentlyChanged } from "@/lib/events";
+import { kindClass } from "@/lib/kinds";
 import type { ScheduleEvent } from "@/lib/types";
 
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
@@ -30,7 +31,7 @@ export function EventList({
             list.map((e) => {
               const w = dow(e.startDate);
               return (
-                <article key={e.id} className="ev">
+                <article key={e.id} className={`ev ${kindClass(e.kind)}`}>
                   <div className="ev-date">
                     <div className="ev-day">{Number(e.startDate.slice(8, 10))}</div>
                     <div className={`ev-dow${w === 6 ? " sat" : w === 0 ? " sun" : ""}`}>{DOW[w]}</div>
@@ -40,7 +41,7 @@ export function EventList({
                     {e.startDate !== e.endDate && <div className="ev-range">{md(e.startDate)} 〜 {md(e.endDate)}</div>}
                     {e.memo && <div className="ev-memo">{e.memo}</div>}
                     <div className="tags">
-                      <span className="tag">{e.kind}</span>
+                      <span className="tag kind">{e.kind}</span>
                       {e.classId === null && <span className="tag school">全校</span>}
                       {isRecentlyChanged(e.updatedAt, now) && <span className="tag changed">変更あり</span>}
                     </div>
