@@ -13,7 +13,7 @@ export default async function AdminHome() {
       <Link className="back" href="/staff">← クラスの一覧に戻る</Link>
       <h1 className="h1">管理者メニュー</h1>
       <div className="menu">
-        <Link href="/admin/import">ファイルから取り込む（時間割・予定・授業計画）</Link>
+        <Link href="/admin/import">CSVから取り込む（時間割・予定・授業計画）</Link>
         <Link href="/admin/teachers">先生のアカウントと担当クラス</Link>
         <Link href="/admin/history">全クラスの変更履歴</Link>
         <Link href="/admin/school-events">全校共通の行事</Link>

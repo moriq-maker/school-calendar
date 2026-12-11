@@ -18,7 +18,7 @@ export default async function ImportPage() {
       <Link className="back" href="/admin">← 管理者メニューに戻る</Link>
       <h1 className="h1">ファイルから取り込む</h1>
       <p style={{ color: "var(--muted)", marginBottom: 16 }}>
-        時間割表、年間スケジュール、シラバスのファイルや写真を読み取って、登録します。
+        時間割・年間スケジュール・授業計画（シラバス）のCSVを読み込んで、登録します。
       </p>
       <ImportWizard classes={classes} />
     </main>
