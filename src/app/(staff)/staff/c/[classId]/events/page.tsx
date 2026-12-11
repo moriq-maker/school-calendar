@@ -4,6 +4,7 @@ import { EventEditor } from "@/components/EventForm";
 import { getStaffContext } from "@/lib/auth";
 import { getClass } from "@/lib/data/classes";
 import { listEvents } from "@/lib/data/events";
+import { deptClass } from "@/lib/departments";
 import { fiscalYearOf } from "@/lib/term";
 import { todayJst } from "@/lib/today";
 
@@ -14,16 +15,16 @@ export default async function StaffEvents({ params }: { params: Promise<{ classI
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
   if (ctx.role !== "admin" && !ctx.classIds.includes(classId)) {
-    return <main style={{ padding: 16 }}><p>権限がありません。</p><Link href="/staff">戻る</Link></main>;
+    return <main className="notice"><p>このクラスを編集する権限がありません。</p><p><Link href="/staff">担当クラスに戻る</Link></p></main>;
   }
   const cls = await getClass(classId);
-  if (!cls) return <main style={{ padding: 16 }}><p>クラスが見つかりません。</p></main>;
+  if (!cls) return <main className="notice"><p>クラスが見つかりません。</p><p><Link href="/staff">戻る</Link></p></main>;
 
   const { classEvents } = await listEvents(classId, fiscalYearOf(todayJst()));
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <Link href="/staff">← 戻る</Link>
-      <h1 style={{ fontSize: 20 }}>{cls.departmentName} {cls.grade}年 年間スケジュール</h1>
+    <main className={deptClass(cls.departmentName)}>
+      <Link className="back" href="/staff">← 担当クラスに戻る</Link>
+      <h1 className="h1">{cls.departmentName} {cls.grade}年　年間スケジュール</h1>
       <EventEditor classId={classId} events={classEvents} />
     </main>
   );

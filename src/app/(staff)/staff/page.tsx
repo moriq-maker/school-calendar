@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { LogoutButton } from "@/components/LogoutButton";
-import { listClasses } from "@/lib/data/classes";
 import { getStaffContext } from "@/lib/auth";
+import { listClasses } from "@/lib/data/classes";
+import { compareClasses, deptClass } from "@/lib/departments";
 import { fiscalYearOf } from "@/lib/term";
 import { todayJst } from "@/lib/today";
 
@@ -13,28 +13,32 @@ export default async function StaffHome() {
   if (!ctx) redirect("/login");
 
   const all = await listClasses(fiscalYearOf(todayJst()));
-  const mine = ctx.role === "admin" ? all : all.filter((c) => ctx.classIds.includes(c.id));
+  const mine = (ctx.role === "admin" ? all : all.filter((c) => ctx.classIds.includes(c.id))).sort(compareClasses);
 
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <p>{ctx.email}（{ctx.role === "admin" ? "管理者" : "担任"}） <LogoutButton /></p>
-      {ctx.role === "admin" && <p><Link href="/admin">管理者メニュー</Link></p>}
-      <h1 style={{ fontSize: 20 }}>担当クラス</h1>
+    <main>
+      <h1 className="h1">{ctx.role === "admin" ? "クラスの一覧" : "担当クラス"}</h1>
+      {ctx.role === "admin" && (
+        <div className="menu" style={{ marginBottom: 24 }}>
+          <Link href="/admin">管理者メニュー（アカウント・全校行事・年度）</Link>
+        </div>
+      )}
       {mine.length === 0 ? (
-        <p>担当クラスが未設定です。管理者に連絡してください。</p>
+        <div className="empty">
+          <strong>担当クラスが、まだ設定されていません</strong>
+          管理者に、担当クラスの設定を頼んでください。
+        </div>
       ) : (
-        <ul style={{ padding: 0, listStyle: "none", display: "grid", gap: 12 }}>
-          {mine.map((c) => (
-            <li key={c.id}>
-              <strong>{c.departmentName} {c.grade}年</strong>
-              <div style={{ display: "flex", gap: 12 }}>
-                <Link href={`/staff/c/${c.id}/events`}>年間スケジュール</Link>
-                <Link href={`/staff/c/${c.id}/timetable`}>時間割</Link>
-                <Link href={`/staff/c/${c.id}/history`}>変更履歴</Link>
-              </div>
-            </li>
-          ))}
-        </ul>
+        mine.map((c) => (
+          <section key={c.id} className={`dept-card ${deptClass(c.departmentName)}`}>
+            <h2>{c.departmentName} {c.grade}年</h2>
+            <div className="actions">
+              <Link className="btn small" href={`/staff/c/${c.id}/timetable`}>時間割を編集</Link>
+              <Link className="btn small" href={`/staff/c/${c.id}/events`}>年間スケジュールを編集</Link>
+              <Link className="btn small" href={`/staff/c/${c.id}/history`}>変更履歴</Link>
+            </div>
+          </section>
+        ))
       )}
     </main>
   );

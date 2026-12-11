@@ -7,6 +7,7 @@ export function LogoutButton() {
   const router = useRouter();
   return (
     <button
+      className="btn small"
       onClick={async () => {
         await createBrowserSupabase().auth.signOut();
         router.push("/login");
