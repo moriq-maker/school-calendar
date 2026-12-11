@@ -3,7 +3,9 @@
 
 create function pg_temp.act_as(uid uuid) returns void language plpgsql as $$
 begin
+  reset role;
   perform set_config('request.jwt.claim.sub', coalesce(uid::text, ''), false);
+  perform set_config('request.jwt.claim.email', coalesce((select email from auth.users where id = uid), ''), false);
   if uid is null then set role anon; else set role authenticated; end if;
 end $$;
 
@@ -113,6 +115,9 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1');
 select pg_temp.check_that(
   exists (select 1 from change_log l, ctx where l.class_id = ctx.own_class and l.user_id = '00000000-0000-0000-0000-0000000000b1' and l.action = 'insert'),
   'change_log records teacher insert');
+select pg_temp.check_that(
+  exists (select 1 from change_log where user_email = 'teacher1@example.com'),
+  'change_log records the editor email');
 select pg_temp.check_that(
   not exists (select 1 from change_log l, ctx where l.class_id = ctx.other_class),
   'teacher cannot see other class history');
