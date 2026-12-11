@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { assignClasses, createTeacher, rolloverYear, setSecondTermStart } from "@/lib/data/admin";
+import { assignClasses, createTeacher, deleteTeacher, resetTeacherPassword, rolloverYear, setSecondTermStart } from "@/lib/data/admin";
 import { compareClasses } from "@/lib/departments";
 import type { ClassInfo } from "@/lib/types";
 
@@ -71,6 +71,7 @@ export function AssignForm({ userId, email, classes, current }: { userId: string
           setMsg({ ok: r.ok, text: r.ok ? "担当クラスを保存しました。" : r.error });
           if (r.ok) router.refresh();
         }}>担当クラスを保存する</button>
+        <TeacherDanger userId={userId} email={email} />
       </div>
     </details>
   );
@@ -111,6 +112,32 @@ export function RolloverForm({ fromYear }: { fromYear: number }) {
         setMsg({ ok: r.ok, text: r.ok ? `${r.created}クラスを作りました。` : r.error });
         if (r.ok) router.refresh();
       }}>クラスを作る</button>
+    </div>
+  );
+}
+
+function TeacherDanger({ userId, email }: { userId: string; email: string }) {
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  return (
+    <div className="form" style={{ borderTop: "1px solid var(--line)", paddingTop: 12 }}>
+      <label className="field">
+        <span>新しいパスワード（8文字以上）</span>
+        <input className="input" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+      </label>
+      <button className="btn" onClick={async () => {
+        const r = await resetTeacherPassword(userId, password);
+        setMsg({ ok: r.ok, text: r.ok ? "パスワードを変更しました。先生に新しいパスワードを伝えてください。" : r.error });
+        if (r.ok) setPassword("");
+      }}>パスワードを再設定する</button>
+      {msg && <p role="status" className={msg.ok ? "ok" : "error"}>{msg.text}</p>}
+      <button className="btn danger" onClick={async () => {
+        if (!confirm(`${email} のアカウントを削除しますか？ この操作は元に戻せません。`)) return;
+        const r = await deleteTeacher(userId);
+        if (r.ok) router.refresh();
+        else setMsg({ ok: false, text: r.error });
+      }}>アカウントを削除する</button>
     </div>
   );
 }
