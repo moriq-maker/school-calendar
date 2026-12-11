@@ -1,7 +1,16 @@
+"use client";
+
+import { useState } from "react";
+import { Sheet } from "@/components/Sheet";
+import { kindClass } from "@/lib/kinds";
+import { eventsOn } from "@/lib/upcoming";
 import type { ScheduleEvent } from "@/lib/types";
 
-/** month は YYYY-MM。日曜始まりの月カレンダー。期間予定は各日に出す。today は YYYY-MM-DD。 */
+const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+
+/** month は YYYY-MM。日曜始まりの月カレンダー。期間予定は各日に出す。日をタップするとその日の予定を表示。 */
 export function EventCalendar({ events, month, today }: { events: ScheduleEvent[]; month: string; today: string }) {
+  const [picked, setPicked] = useState<string | null>(null);
   const year = Number(month.slice(0, 4));
   const m = Number(month.slice(5, 7));
   const first = new Date(Date.UTC(year, m - 1, 1)).getUTCDay();
@@ -11,27 +20,59 @@ export function EventCalendar({ events, month, today }: { events: ScheduleEvent[
     ...Array.from({ length: days }, (_, i) => i + 1),
   ];
   while (cells.length % 7) cells.push(null);
-
   const dateOf = (day: number) => `${month}-${String(day).padStart(2, "0")}`;
-  const on = (day: number) => events.filter((e) => e.startDate <= dateOf(day) && dateOf(day) <= e.endDate);
+
+  const pickedEvents = picked ? eventsOn(events, picked) : [];
+  const pickedTitle = picked
+    ? `${Number(picked.slice(5, 7))}月${Number(picked.slice(8, 10))}日（${DOW[new Date(`${picked}T00:00:00Z`).getUTCDay()]}）`
+    : "";
 
   return (
-    <div className="cal">
-      {["日", "月", "火", "水", "木", "金", "土"].map((w) => (
-        <div key={w} className="cal-dow">{w}</div>
-      ))}
-      {cells.map((day, i) => (
-        <div key={i} className={`cal-cell${day === null ? " blank" : ""}${day && dateOf(day) === today ? " today" : ""}`}>
-          {day && (
-            <>
+    <>
+      <div className="cal">
+        {DOW.map((w, i) => (
+          <div key={w} className={`cal-dow${i === 0 ? " sun" : i === 6 ? " sat" : ""}`}>{w}</div>
+        ))}
+        {cells.map((day, i) => {
+          if (day === null) return <div key={i} className="cal-cell blank" />;
+          const date = dateOf(day);
+          const list = eventsOn(events, date);
+          const col = i % 7;
+          return (
+            <button
+              key={i}
+              type="button"
+              className={`cal-cell${date === today ? " today" : ""}${col === 0 ? " sun" : col === 6 ? " sat" : ""}`}
+              onClick={() => setPicked(date)}
+              aria-label={`${m}月${day}日${list.length ? `、予定${list.length}件` : ""}`}
+            >
               <span className="cal-num">{day}</span>
-              {on(day).map((e) => (
-                <span key={e.id} className={`cal-ev${e.classId === null ? " school" : ""}`}>{e.title}</span>
+              {list.slice(0, 2).map((e) => (
+                <span key={e.id} className={`cal-ev ${kindClass(e.kind)}`}>{e.title}</span>
               ))}
-            </>
-          )}
-        </div>
-      ))}
-    </div>
+              {list.length > 2 && <span className="cal-more">+{list.length - 2}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <Sheet open={picked !== null} onClose={() => setPicked(null)} title={pickedTitle}>
+        {pickedEvents.length === 0 ? (
+          <p className="month-empty">この日の予定はありません</p>
+        ) : (
+          pickedEvents.map((e) => (
+            <div key={e.id} className={`up-ev ${kindClass(e.kind)}`}>
+              <div>
+                <div className="up-title">{e.title}</div>
+                {e.startDate !== e.endDate && (
+                  <div className="up-meta">{Number(e.startDate.slice(5, 7))}/{Number(e.startDate.slice(8))} 〜 {Number(e.endDate.slice(5, 7))}/{Number(e.endDate.slice(8))}</div>
+                )}
+                {e.memo && <div className="ev-memo">{e.memo}</div>}
+              </div>
+              <span className="up-meta">{e.kind}{e.classId === null && "・全校"}</span>
+            </div>
+          ))
+        )}
+      </Sheet>
+    </>
   );
 }
