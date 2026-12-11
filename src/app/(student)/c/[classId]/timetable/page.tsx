@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { TimetableGrid } from "@/components/TimetableGrid";
 import { TodayLessons } from "@/components/TodayLessons";
-import { getClass } from "@/lib/data/classes";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayWeekday } from "@/lib/timetable";
@@ -19,14 +18,16 @@ export default async function TimetablePage({
 }) {
   const { classId } = await params;
   const { term: termParam } = await searchParams;
-  const cls = await getClass(classId);
-  if (!cls) return null;
-
   const today = todayJst();
-  const secondStart = await getSecondTermStart(fiscalYearOf(today));
+  const requested: Term | null = termParam === "first" || termParam === "second" ? termParam : null;
+  // 学期が指定されていれば2つの問い合わせを同時に行う（往復を1回に減らす）
+  const [secondStart, requestedSlots] = await Promise.all([
+    getSecondTermStart(fiscalYearOf(today)),
+    requested ? getTimetable(classId, requested) : Promise.resolve(null),
+  ]);
   const current = termOf(today, secondStart);
-  const term: Term = termParam === "first" || termParam === "second" ? termParam : current;
-  const slots = await getTimetable(classId, term);
+  const term: Term = requested ?? current;
+  const slots = requestedSlots ?? (await getTimetable(classId, term));
   const base = `/c/${classId}/timetable`;
 
   return (

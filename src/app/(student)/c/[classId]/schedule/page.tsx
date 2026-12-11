@@ -2,7 +2,6 @@ import Link from "next/link";
 import { EventCalendar } from "@/components/EventCalendar";
 import { EventList } from "@/components/EventList";
 import { ScrollToMonth } from "@/components/ScrollToMonth";
-import { getClass } from "@/lib/data/classes";
 import { listEvents } from "@/lib/data/events";
 import { mergeEvents } from "@/lib/events";
 import { fiscalYearOf } from "@/lib/term";
@@ -24,9 +23,6 @@ export default async function SchedulePage({
 }) {
   const { classId } = await params;
   const { view, month } = await searchParams;
-  const cls = await getClass(classId);
-  if (!cls) return null;
-
   const today = todayJst();
   const fiscalYear = fiscalYearOf(today);
   const { classEvents, schoolEvents } = await listEvents(classId, fiscalYear);
