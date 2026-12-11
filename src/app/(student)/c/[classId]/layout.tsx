@@ -26,18 +26,19 @@ export default async function ClassLayout({
   }
 
   return (
-    <div className={deptClass(cls.departmentName)}>
+    <div className={`${deptClass(cls.departmentName)} with-tabbar`}>
       <RememberClass classId={cls.id} />
-      <header className="class-head">
-        <div className="class-head-inner">
+      <header className="app-head">
+        <div className="app-head-inner">
           <div className="class-name">
+            <div className="wordmark">国際理工カレッジ</div>
             <h1>{cls.departmentName} {cls.grade}年</h1>
-            <Link href="/classes">クラスを変更</Link>
           </div>
-          <ClassTabs classId={cls.id} />
+          <Link href="/classes" className="change-class">クラス変更</Link>
         </div>
       </header>
       <div className="shell page">{children}</div>
+      <ClassTabs classId={cls.id} />
     </div>
   );
 }

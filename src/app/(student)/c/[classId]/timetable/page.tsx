@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { TimetableGrid } from "@/components/TimetableGrid";
-import { TodayLessons } from "@/components/TodayLessons";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayWeekday } from "@/lib/timetable";
@@ -32,7 +31,6 @@ export default async function TimetablePage({
 
   return (
     <main>
-      {term === current && slots.length > 0 && <TodayLessons slots={slots} today={today} />}
       <div className="seg" role="group" aria-label="学期">
         <Link href={`${base}?term=first`} aria-current={term === "first"}>前期</Link>
         <Link href={`${base}?term=second`} aria-current={term === "second"}>後期</Link>

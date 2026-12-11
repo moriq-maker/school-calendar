@@ -16,7 +16,7 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
     const stored = localStorage.getItem(REMEMBERED_CLASS_KEY);
     const id = resolveRememberedClass(stored, classes);
     if (id) {
-      router.replace(`/c/${id}/timetable`);
+      router.replace(`/c/${id}`);
     } else {
       if (stored) localStorage.removeItem(REMEMBERED_CLASS_KEY);
       setChecking(false);
@@ -49,7 +49,7 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
               .filter((c) => c.departmentName === name)
               .sort((a, b) => a.grade - b.grade)
               .map((c) => (
-                <Link key={c.id} href={`/c/${c.id}/timetable`} className="grade">
+                <Link key={c.id} href={`/c/${c.id}`} className="grade">
                   {c.grade}年
                 </Link>
               ))}
