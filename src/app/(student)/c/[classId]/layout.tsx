@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BrandBar } from "@/components/BrandBar";
 import { ClassTabs } from "@/components/ClassTabs";
 import { RememberClass } from "@/components/RememberClass";
 import { getClass } from "@/lib/data/classes";
@@ -28,10 +29,10 @@ export default async function ClassLayout({
   return (
     <div className={`${deptClass(cls.departmentName)} with-tabbar`}>
       <RememberClass classId={cls.id} />
+      <BrandBar />
       <header className="app-head">
         <div className="app-head-inner">
           <div className="class-name">
-            <div className="wordmark">国際理工カレッジ</div>
             <h1>{cls.departmentName} {cls.grade}年</h1>
           </div>
           <Link href="/classes" className="change-class">クラス変更</Link>
