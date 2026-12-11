@@ -18,5 +18,10 @@ describe("nextYearClasses", () => {
   it("creates a 1st-year class even for a department with no previous classes", () => {
     expect(nextYearClasses([], years).filter((x) => x.grade === 1)).toHaveLength(2);
   });
+  it("does not create a 1st-year class for a closed department, but still promotes it", () => {
+    const n = nextYearClasses([c("A科", 2)], years, ["A科"]);
+    expect(n.some((x) => x.departmentName === "A科" && x.grade === 1)).toBe(false);
+    expect(n.some((x) => x.departmentName === "A科" && x.grade === 3)).toBe(true);
+  });
   it("has no duplicates", () => expect(new Set(next.map((x) => `${x.departmentName}${x.grade}`)).size).toBe(next.length));
 });
