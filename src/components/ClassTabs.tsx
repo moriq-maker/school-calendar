@@ -8,6 +8,7 @@ export function ClassTabs({ classId }: { classId: string }) {
   const items = [
     { href: `/c/${classId}/timetable`, label: "時間割" },
     { href: `/c/${classId}/schedule`, label: "年間スケジュール" },
+    { href: `/c/${classId}/syllabus`, label: "授業計画" },
   ];
   return (
     <nav className="tabs" aria-label="表示の切り替え">

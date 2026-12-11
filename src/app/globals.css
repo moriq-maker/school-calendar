@@ -49,7 +49,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .tabs { display: flex; gap: 4px; margin-top: 12px; }
 .tab {
   flex: 1; text-align: center; text-decoration: none;
-  padding: 11px 8px; font-weight: 700; font-size: 15px;
+  padding: 11px 2px; font-weight: 700; font-size: 14px; white-space: nowrap;
   border-radius: var(--radius) var(--radius) 0 0;
   color: rgba(255,255,255,.85); background: rgba(255,255,255,.14);
 }
@@ -203,3 +203,39 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .staff-bar .bar-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
 .staff-bar .bar-link { color: #fff; font-size: 13px; text-underline-offset: 3px; }
 .ok { color: #0b6b3a; font-weight: 700; font-size: 14px; }
+
+/* ---- シラバス（授業計画） ---- */
+.syllabus > summary { cursor: pointer; list-style: none; display: grid; gap: 2px; min-height: 44px; align-content: center; }
+.syllabus > summary::-webkit-details-marker { display: none; }
+.syl-title { font-weight: 800; font-size: 17px; }
+.syl-meta { font-size: 13px; color: var(--muted); }
+.syl-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); display: grid; gap: 12px; font-size: 15px; line-height: 1.7; }
+.syl-grading { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; }
+.syl-grading div { background: var(--accent-tint); border-radius: 8px; padding: 6px 12px; display: flex; gap: 8px; align-items: baseline; }
+.syl-grading dt { font-size: 13px; color: var(--muted); }
+.syl-grading dd { margin: 0; font-weight: 800; }
+.syl-sub { color: var(--muted); font-size: 14px; }
+.syl-plan { list-style: none; padding: 0; margin: 0; display: grid; }
+.syl-plan li { display: grid; grid-template-columns: 4.2em 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.syl-plan .n { color: var(--accent); font-weight: 800; font-size: 14px; }
+
+/* ---- ファイル取り込み ---- */
+.drop { display: grid; gap: 8px; place-items: center; text-align: center; padding: 28px 16px; border: 2px dashed #b9c1cd; border-radius: var(--radius); background: #fff; cursor: pointer; }
+.drop.over { border-color: var(--accent); background: var(--accent-tint); }
+.drop strong { font-size: 16px; }
+.drop span { color: var(--muted); font-size: 13px; }
+.files { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 4px; font-size: 14px; }
+.imp-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.imp-head h2 { margin: 0; }
+.imp-check { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.imp-check input { width: 22px; height: 22px; }
+.imp-sel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.imp-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.imp-table th { text-align: left; color: var(--muted); font-size: 12px; padding: 4px 4px; }
+.imp-table td { padding: 4px; vertical-align: top; }
+.imp-table .input, .imp-table .select { min-height: 38px; padding: 6px 8px; font-size: 14px; }
+.imp-scroll { overflow-x: auto; margin: 0 -4px; }
+.imp-scroll .imp-table { min-width: 560px; }
+.imp-bar { border-top: 1px solid var(--line); padding: 16px 0; margin-top: 8px; display: grid; gap: 8px; }
+.imp-excluded { opacity: .5; }
+.note { background: #fff7e6; border: 1px solid #f0d9a8; border-radius: 8px; padding: 10px 12px; font-size: 14px; }
