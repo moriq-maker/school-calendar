@@ -85,13 +85,42 @@ export async function rolloverYear(fromYear: number): Promise<{ ok: true; create
 export async function listTeachers(): Promise<{ userId: string; email: string; classIds: string[] }[]> {
   if (!(await getAdminContext())) return [];
   const admin = createAdminSupabase();
-  const { data: profiles } = await admin.from("profiles").select("user_id").eq("role", "teacher");
-  const { data: tc } = await admin.from("teacher_classes").select("user_id, class_id");
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const [{ data: profiles }, { data: tc }, { data: users }] = await Promise.all([
+    admin.from("profiles").select("user_id").eq("role", "teacher"),
+    admin.from("teacher_classes").select("user_id, class_id"),
+    admin.auth.admin.listUsers({ perPage: 1000 }),
+  ]);
   const email = new Map((users?.users ?? []).map((u) => [u.id, u.email ?? ""]));
   return (profiles ?? []).map((p) => ({
     userId: p.user_id as string,
     email: email.get(p.user_id as string) ?? "",
     classIds: (tc ?? []).filter((r) => r.user_id === p.user_id).map((r) => r.class_id as string),
   }));
+}
+
+/** 対象が「先生」であることを確かめる（管理者自身や他の管理者は操作させない）。 */
+async function isTeacher(userId: string): Promise<boolean> {
+  const admin = createAdminSupabase();
+  const { data } = await admin.from("profiles").select("role").eq("user_id", userId).maybeSingle();
+  return data?.role === "teacher";
+}
+
+export async function resetTeacherPassword(userId: string, password: string): Promise<AdminResult> {
+  if (!(await getAdminContext())) return denied;
+  if (password.length < 8) return { ok: false, error: "パスワードは8文字以上にしてください。" };
+  if (!(await isTeacher(userId))) return { ok: false, error: "先生のアカウントではありません。" };
+  const { error } = await createAdminSupabase().auth.admin.updateUserById(userId, { password });
+  if (error) return { ok: false, error: "パスワードを変更できませんでした。" };
+  return { ok: true };
+}
+
+export async function deleteTeacher(userId: string): Promise<AdminResult> {
+  if (!(await getAdminContext())) return denied;
+  if (!(await isTeacher(userId))) return { ok: false, error: "先生のアカウントではありません。" };
+  const admin = createAdminSupabase();
+  const { error } = await admin.auth.admin.deleteUser(userId);
+  if (error) return { ok: false, error: "アカウントを削除できませんでした。" };
+  await admin.from("profiles").delete().eq("user_id", userId); // 念のため（通常は連動して消える）
+  revalidatePath("/", "layout");
+  return { ok: true };
 }
