@@ -17,10 +17,10 @@ export default async function StaffEvents({ params }: { params: Promise<{ classI
   if (ctx.role !== "admin" && !ctx.classIds.includes(classId)) {
     return <main className="notice"><p>このクラスを編集する権限がありません。</p><p><Link href="/staff">担当クラスに戻る</Link></p></main>;
   }
-  const cls = await getClass(classId);
+  const [cls, events] = await Promise.all([getClass(classId), listEvents(classId, fiscalYearOf(todayJst()))]);
   if (!cls) return <main className="notice"><p>クラスが見つかりません。</p><p><Link href="/staff">戻る</Link></p></main>;
 
-  const { classEvents } = await listEvents(classId, fiscalYearOf(todayJst()));
+  const { classEvents } = events;
   return (
     <main className={deptClass(cls.departmentName)}>
       <Link className="back" href="/staff">← 担当クラスに戻る</Link>

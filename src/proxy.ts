@@ -18,8 +18,9 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
-  const { data } = await supabase.auth.getUser();
-  if (!data.user) {
+  // 署名の検証だけで確認する（期限切れならクッキーも更新される）
+  const { data } = await supabase.auth.getClaims();
+  if (!data?.claims) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   return response;
