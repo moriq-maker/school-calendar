@@ -5,10 +5,9 @@ import { TimetableGrid } from "@/components/TimetableGrid";
 import { commitImport, type CommitResult } from "@/lib/data/import";
 import { compareClasses } from "@/lib/departments";
 import { EVENT_KINDS } from "@/lib/eventInput";
-import { shrinkImage } from "@/lib/import/image";
-import { ACCEPT } from "@/lib/import/files";
+import { CsvError, decodeText, importFromCsvTexts, TEMPLATES } from "@/lib/import/csv";
 import { guessClassId } from "@/lib/import/match";
-import type { ImportEvent, ImportResult, ImportSlot, ImportSyllabus } from "@/lib/import/schema";
+import type { ImportEvent, ImportSlot, ImportSyllabus } from "@/lib/import/schema";
 import type { ClassInfo, Term, TimetableSlot, Weekday } from "@/lib/types";
 
 const DAYS = ["", "月", "火", "水", "木", "金"];
@@ -51,7 +50,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
   const [done, setDone] = useState<Extract<CommitResult, { ok: true }> | null>(null);
 
   function addFiles(list: FileList | File[]) {
-    setFiles((prev) => [...prev, ...Array.from(list)].slice(0, 5));
+    setFiles((prev) => [...prev, ...Array.from(list)].slice(0, 10));
     setError(null);
   }
 
@@ -59,15 +58,8 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
     setBusy("read");
     setError(null);
     try {
-      const form = new FormData();
-      for (const f of files) form.append("files", await shrinkImage(f));
-      const res = await fetch("/api/admin/import/extract", { method: "POST", body: form });
-      const json = (await res.json().catch(() => null)) as { ok: boolean; error?: string; result?: ImportResult } | null;
-      if (!json?.ok || !json.result) {
-        setError(json?.error ?? "読み取りに失敗しました。もう一度試してください。");
-        return;
-      }
-      const r = json.result;
+      const texts = await Promise.all(files.map(async (f) => ({ name: f.name, text: decodeText(await f.arrayBuffer()) })));
+      const r = importFromCsvTexts(texts);
       setNotes(r.notes);
       setTts(r.timetables.map((t) => ({
         include: true, classId: guessClassId(t.classLabel, classes) ?? "", term: t.term ?? "", classLabel: t.classLabel, slots: t.slots,
@@ -77,8 +69,8 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
       setSyl(r.syllabi.map((s) => ({
         ...s, include: true, classId: guessClassId(s.classLabel, classes) ?? "", term: s.term ?? "",
       })));
-    } catch {
-      setError("通信に失敗しました。もう一度試してください。");
+    } catch (e) {
+      setError(e instanceof CsvError ? e.message : "ファイルを読み取れませんでした。CSV ファイルを選んでください。");
     } finally {
       setBusy(null);
     }
@@ -130,10 +122,10 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
           onDragLeave={() => setOver(false)}
           onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}
         >
-          <strong>ファイルを選ぶ（またはここにドロップ）</strong>
-          <span>CSV・Excel(.xlsx)・Word(.docx)・PDF・写真に対応。1回に5ファイル、合計4MBまで</span>
+          <strong>CSVファイルを選ぶ（またはここにドロップ）</strong>
+          <span>時間割・年間予定・授業計画のCSV。複数まとめて選べます</span>
         </div>
-        <input ref={input} type="file" accept={ACCEPT} multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
+        <input ref={input} type="file" accept=".csv,text/csv" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
         {files.length > 0 && (
           <ul className="files">
             {files.map((f, i) => (
@@ -146,9 +138,20 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
         )}
         {error && <p role="alert" className="error">{error}</p>}
         <button className="btn primary" disabled={files.length === 0 || busy !== null} onClick={read}>
-          {busy === "read" ? "読み取り中…（1〜2分かかることがあります）" : "読み取る"}
+          読み取る
         </button>
         <p style={{ color: "var(--muted)", fontSize: 13 }}>読み取ったあと、登録する前に内容を確認・修正できます。</p>
+        <div className="panel">
+          <h2 className="h2" style={{ marginTop: 0 }}>CSVのひな形</h2>
+          <p style={{ color: "var(--muted)", fontSize: 14, marginBottom: 8 }}>
+            ひな形をダウンロードして Excel などで編集し、CSV で保存してください。1行目の見出しは変えないでください。
+          </p>
+          <div className="actions">
+            {TEMPLATES.map((t) => (
+              <a key={t.name} className="btn small" download={t.name} href={`data:text/csv;charset=utf-8,${encodeURIComponent(t.text)}`}>{t.label}</a>
+            ))}
+          </div>
+        </div>
       </div>
     );
   }
@@ -160,7 +163,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
   return (
     <div>
       <p style={{ marginBottom: 12 }}>読み取った内容です。直すところがあれば直して、問題なければ一番下の「この内容で登録する」を押してください。</p>
-      {notes && <p className="note" style={{ marginBottom: 12 }}>AIからのメモ: {notes}</p>}
+      {notes && <p className="note" style={{ marginBottom: 12 }}>読み取りのメモ: {notes}</p>}
 
       {tts.map((t, i) => (
         <section key={`tt${i}`} className={`panel${t.include ? "" : " imp-excluded"}`}>
@@ -260,10 +263,8 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
         {error && <p role="alert" className="error">{error}</p>}
         {(!ttOk || !evOk || !syOk) && (
           <p className="error">
-            選んでいない項目があります:
-            {!ttOk && " 時間割のクラス・学期"}
-            {!evOk && " カレンダーの登録先"}
-            {!syOk && " 授業計画のクラス・学期"}
+            選んでいない項目があります:{" "}
+            {[!ttOk && "時間割のクラス・学期", !evOk && "カレンダーの登録先", !syOk && "授業計画のクラス・学期"].filter(Boolean).join("、")}
           </p>
         )}
         <div className="actions">
