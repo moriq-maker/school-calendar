@@ -13,8 +13,7 @@ export default async function TeachersPage() {
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
   if (ctx.role !== "admin") return <main className="notice"><p>管理者だけが開けるページです。</p></main>;
-  const classes = await listClasses(fiscalYearOf(todayJst()));
-  const teachers = await listTeachers();
+  const [classes, teachers] = await Promise.all([listClasses(fiscalYearOf(todayJst())), listTeachers()]);
   return (
     <main>
       <Link className="back" href="/admin">← 管理者メニューに戻る</Link>

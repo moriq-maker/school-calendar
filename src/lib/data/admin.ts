@@ -85,9 +85,11 @@ export async function rolloverYear(fromYear: number): Promise<{ ok: true; create
 export async function listTeachers(): Promise<{ userId: string; email: string; classIds: string[] }[]> {
   if (!(await getAdminContext())) return [];
   const admin = createAdminSupabase();
-  const { data: profiles } = await admin.from("profiles").select("user_id").eq("role", "teacher");
-  const { data: tc } = await admin.from("teacher_classes").select("user_id, class_id");
-  const { data: users } = await admin.auth.admin.listUsers({ perPage: 1000 });
+  const [{ data: profiles }, { data: tc }, { data: users }] = await Promise.all([
+    admin.from("profiles").select("user_id").eq("role", "teacher"),
+    admin.from("teacher_classes").select("user_id, class_id"),
+    admin.auth.admin.listUsers({ perPage: 1000 }),
+  ]);
   const email = new Map((users?.users ?? []).map((u) => [u.id, u.email ?? ""]));
   return (profiles ?? []).map((p) => ({
     userId: p.user_id as string,
