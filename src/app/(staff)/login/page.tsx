@@ -9,13 +9,16 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    setBusy(true);
     const { error } = await createBrowserSupabase().auth.signInWithPassword({ email, password });
+    setBusy(false);
     if (error) {
-      setError("メールアドレスまたはパスワードが違います。");
+      setError("メールアドレスかパスワードが違います。もう一度入力してください。");
       return;
     }
     router.push("/staff");
@@ -23,15 +26,19 @@ export default function LoginPage() {
   }
 
   return (
-    <main style={{ padding: 16, maxWidth: 360, margin: "0 auto" }}>
-      <h1 style={{ fontSize: 20 }}>先生ログイン</h1>
-      <form onSubmit={submit} style={{ display: "grid", gap: 12 }}>
-        <input type="email" placeholder="メールアドレス" value={email} required
-          onChange={(e) => setEmail(e.target.value)} style={{ padding: 10 }} />
-        <input type="password" placeholder="パスワード" value={password} required
-          onChange={(e) => setPassword(e.target.value)} style={{ padding: 10 }} />
-        {error && <p role="alert" style={{ color: "#c00", margin: 0 }}>{error}</p>}
-        <button type="submit" style={{ padding: 12 }}>ログイン</button>
+    <main className="login">
+      <h1 className="h1">先生ログイン</h1>
+      <form onSubmit={submit} className="form panel">
+        <label className="field">
+          <span>メールアドレス</span>
+          <input className="input" type="email" autoComplete="email" value={email} required onChange={(e) => setEmail(e.target.value)} />
+        </label>
+        <label className="field">
+          <span>パスワード</span>
+          <input className="input" type="password" autoComplete="current-password" value={password} required onChange={(e) => setPassword(e.target.value)} />
+        </label>
+        {error && <p role="alert" className="error">{error}</p>}
+        <button type="submit" className="btn primary" disabled={busy}>ログイン</button>
       </form>
     </main>
   );

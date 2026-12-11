@@ -1,61 +1,56 @@
 import { groupEventsByMonth, isRecentlyChanged } from "@/lib/events";
 import type { ScheduleEvent } from "@/lib/types";
 
-const fmt = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}`;
+const DOW = ["日", "月", "火", "水", "木", "金", "土"];
+const dow = (d: string) => new Date(`${d}T00:00:00Z`).getUTCDay();
+const md = (d: string) => `${Number(d.slice(5, 7))}/${Number(d.slice(8, 10))}（${DOW[dow(d)]}）`;
 
 export function EventList({
   events,
   fiscalYear,
   now,
+  currentMonth,
 }: {
   events: ScheduleEvent[];
   fiscalYear: number;
   now: Date;
+  currentMonth: string;
 }) {
   return (
     <div>
       {groupEventsByMonth(events, fiscalYear).map(({ month, events: list }) => (
-        <section key={month} style={{ margin: "16px 0" }}>
-          <h2 style={{ fontSize: 16, margin: "0 0 6px" }}>
+        <section key={month} id={`m-${month}`} className="month">
+          <h2>
             {month.slice(0, 4)}年{Number(month.slice(5))}月
+            {month === currentMonth && <span>今月</span>}
           </h2>
           {list.length === 0 ? (
-            <p style={{ color: "#888", margin: 0 }}>予定なし</p>
+            <p className="month-empty">予定はありません</p>
           ) : (
-            <ul style={{ listStyle: "none", padding: 0, margin: 0 }}>
-              {list.map((e) => (
-                <li key={e.id} style={{ padding: "6px 0", borderBottom: "1px solid #eee" }}>
-                  <span style={{ color: "#555" }}>
-                    {e.startDate === e.endDate ? fmt(e.startDate) : `${fmt(e.startDate)}〜${fmt(e.endDate)}`}
-                  </span>{" "}
-                  {e.title}
-                  <small style={{ color: "#888" }}> {e.kind}</small>
-                  {e.classId === null && <Badge text="全校" />}
-                  {isRecentlyChanged(e.updatedAt, now) && <Badge text="変更あり" strong />}
-                  {e.memo && <div style={{ fontSize: 13, color: "#555" }}>{e.memo}</div>}
-                </li>
-              ))}
-            </ul>
+            list.map((e) => {
+              const w = dow(e.startDate);
+              return (
+                <article key={e.id} className="ev">
+                  <div className="ev-date">
+                    <div className="ev-day">{Number(e.startDate.slice(8, 10))}</div>
+                    <div className={`ev-dow${w === 6 ? " sat" : w === 0 ? " sun" : ""}`}>{DOW[w]}</div>
+                  </div>
+                  <div>
+                    <div className="ev-title">{e.title}</div>
+                    {e.startDate !== e.endDate && <div className="ev-range">{md(e.startDate)} 〜 {md(e.endDate)}</div>}
+                    {e.memo && <div className="ev-memo">{e.memo}</div>}
+                    <div className="tags">
+                      <span className="tag">{e.kind}</span>
+                      {e.classId === null && <span className="tag school">全校</span>}
+                      {isRecentlyChanged(e.updatedAt, now) && <span className="tag changed">変更あり</span>}
+                    </div>
+                  </div>
+                </article>
+              );
+            })
           )}
         </section>
       ))}
     </div>
-  );
-}
-
-function Badge({ text, strong }: { text: string; strong?: boolean }) {
-  return (
-    <span
-      style={{
-        marginLeft: 6,
-        fontSize: 11,
-        padding: "1px 6px",
-        borderRadius: 8,
-        background: strong ? "#d33" : "#468",
-        color: "#fff",
-      }}
-    >
-      {text}
-    </span>
   );
 }

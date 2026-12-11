@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { EventCalendar } from "@/components/EventCalendar";
 import { EventList } from "@/components/EventList";
+import { ScrollToMonth } from "@/components/ScrollToMonth";
 import { getClass } from "@/lib/data/classes";
 import { listEvents } from "@/lib/data/events";
 import { mergeEvents } from "@/lib/events";
@@ -24,33 +25,43 @@ export default async function SchedulePage({
   const { classId } = await params;
   const { view, month } = await searchParams;
   const cls = await getClass(classId);
-  if (!cls) return null; // レイアウトが案内を出す
+  if (!cls) return null;
 
-  const fiscalYear = fiscalYearOf(todayJst());
+  const today = todayJst();
+  const fiscalYear = fiscalYearOf(today);
   const { classEvents, schoolEvents } = await listEvents(classId, fiscalYear);
   const events = mergeEvents(classEvents, schoolEvents);
-  const now = new Date();
   const base = `/c/${classId}/schedule`;
-  const thisMonth = /^\d{4}-\d{2}$/.test(month ?? "") ? month! : todayJst().slice(0, 7);
+  const currentMonth = today.slice(0, 7);
+  const shown = /^\d{4}-\d{2}$/.test(month ?? "") ? month! : currentMonth;
+  const calendar = view === "calendar";
 
   return (
     <main>
-      <div style={{ display: "flex", gap: 12, margin: "8px 0" }}>
-        <Link href={base}>一覧</Link>
-        <Link href={`${base}?view=calendar`}>カレンダー</Link>
+      <div className="seg" role="group" aria-label="表示">
+        <Link href={base} aria-current={!calendar}>一覧</Link>
+        <Link href={`${base}?view=calendar`} aria-current={calendar}>カレンダー</Link>
       </div>
-      {events.length === 0 && <p>まだ登録されていません。</p>}
-      {view === "calendar" ? (
+      {events.length === 0 && (
+        <div className="empty" style={{ marginBottom: 16 }}>
+          <strong>予定は、まだ登録されていません</strong>
+          担任の先生が入力すると、ここに表示されます。
+        </div>
+      )}
+      {calendar ? (
         <>
-          <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
-            <Link href={`${base}?view=calendar&month=${shiftMonth(thisMonth, -1)}`}>＜</Link>
-            <h2 style={{ fontSize: 16 }}>{thisMonth.slice(0, 4)}年{Number(thisMonth.slice(5))}月</h2>
-            <Link href={`${base}?view=calendar&month=${shiftMonth(thisMonth, 1)}`}>＞</Link>
+          <div className="cal-nav">
+            <Link href={`${base}?view=calendar&month=${shiftMonth(shown, -1)}`} aria-label="前の月">＜</Link>
+            <h2>{shown.slice(0, 4)}年{Number(shown.slice(5))}月</h2>
+            <Link href={`${base}?view=calendar&month=${shiftMonth(shown, 1)}`} aria-label="次の月">＞</Link>
           </div>
-          <EventCalendar events={events} month={thisMonth} />
+          <EventCalendar events={events} month={shown} today={today} />
         </>
       ) : (
-        <EventList events={events} fiscalYear={fiscalYear} now={now} />
+        <>
+          <ScrollToMonth month={currentMonth} />
+          <EventList events={events} fiscalYear={fiscalYear} now={new Date()} currentMonth={currentMonth} />
+        </>
       )}
     </main>
   );

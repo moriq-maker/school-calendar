@@ -1,0 +1,197 @@
+:root {
+  --paper: #f4f6f9;
+  --surface: #ffffff;
+  --ink: #18212f;
+  --muted: #5a6577;
+  --line: #dce1e8;
+  --accent: #2456c7;
+  --accent-tint: color-mix(in srgb, var(--accent) 9%, white);
+  --accent-line: color-mix(in srgb, var(--accent) 30%, white);
+  --danger: #b42318;
+  --radius: 10px;
+  --font: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", "Yu Gothic UI", "Noto Sans JP", "Meiryo", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.6;
+  font-feature-settings: "palt";
+}
+h1, h2, h3, p { margin: 0; }
+a { color: inherit; }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.shell { max-width: 640px; margin: 0 auto; padding: 0 16px 48px; }
+.page { padding-top: 16px; }
+
+/* ---- 学科の色 ---- */
+.dept-it { --accent: #2456c7; }
+.dept-is { --accent: #0b7a75; }
+.dept-game { --accent: #6b3fc6; }
+.dept-design { --accent: #b5307a; }
+.dept-arch { --accent: #a85a0b; }
+.dept-interior { --accent: #2e7d3a; }
+.dept-senkou { --accent: #4a5668; }
+
+/* ---- クラスのヘッダー ---- */
+.class-head { background: var(--accent); color: #fff; }
+.class-head-inner { max-width: 640px; margin: 0 auto; padding: 16px 16px 0; }
+.class-name { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.class-name h1 { font-size: 22px; font-weight: 800; line-height: 1.3; }
+.class-name a { font-size: 13px; color: #fff; opacity: .9; padding: 8px 0; }
+.tabs { display: flex; gap: 4px; margin-top: 12px; }
+.tab {
+  flex: 1; text-align: center; text-decoration: none;
+  padding: 11px 8px; font-weight: 700; font-size: 15px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  color: rgba(255,255,255,.85); background: rgba(255,255,255,.14);
+}
+.tab[aria-current="page"] { background: var(--paper); color: var(--ink); }
+
+/* ---- 切り替え（前期/後期、一覧/カレンダー） ---- */
+.seg { display: inline-flex; background: #e6eaf0; border-radius: 999px; padding: 3px; gap: 2px; margin: 4px 0 16px; }
+.seg a {
+  text-decoration: none; padding: 7px 18px; border-radius: 999px;
+  font-size: 14px; font-weight: 700; color: var(--muted);
+}
+.seg a[aria-current="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(24,33,47,.15); }
+
+/* ---- クラス選択 ---- */
+.picker-title { font-size: 22px; font-weight: 800; padding: 28px 0 4px; }
+.picker-lead { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+.dept-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-left: 6px solid var(--accent); border-radius: var(--radius);
+  padding: 14px 14px 14px 16px; margin-bottom: 12px;
+}
+.dept-card h2 { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+.grades { display: flex; gap: 8px; flex-wrap: wrap; }
+.grade {
+  min-width: 76px; text-align: center; text-decoration: none;
+  padding: 12px 16px; border-radius: var(--radius); font-weight: 800; font-size: 17px;
+  background: var(--accent-tint); color: var(--accent); border: 1px solid var(--accent-line);
+}
+.grade:active { background: var(--accent); color: #fff; }
+
+/* ---- 今日の授業 ---- */
+.today { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 20px; overflow: hidden; }
+.today-head { display: flex; align-items: baseline; justify-content: space-between; padding: 12px 16px; background: var(--accent-tint); border-bottom: 1px solid var(--accent-line); }
+.today-head h2 { font-size: 17px; font-weight: 800; }
+.today-head span { font-size: 13px; color: var(--muted); }
+.lesson { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; padding: 12px 16px; border-top: 1px solid var(--line); }
+.lesson:first-of-type { border-top: 0; }
+.period { font-size: 26px; font-weight: 900; color: var(--accent); line-height: 1; text-align: center; font-variant-numeric: tabular-nums; }
+.period small { display: block; font-size: 11px; font-weight: 700; color: var(--muted); margin-top: 3px; }
+.lesson-subject { font-weight: 800; font-size: 17px; line-height: 1.35; }
+.lesson-sub { font-size: 13px; color: var(--muted); }
+.lesson.free .lesson-subject { color: var(--muted); font-weight: 500; }
+
+/* ---- 週の時間割 ---- */
+.week-title { font-size: 15px; font-weight: 800; margin: 8px 0; }
+.grid { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; font-size: 12px; }
+.grid th, .grid td { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 6px 4px; text-align: center; vertical-align: middle; word-break: break-all; }
+.grid tr > *:last-child { border-right: 0; }
+.grid tbody tr:last-child > * { border-bottom: 0; }
+.grid thead th { background: #eef1f5; font-size: 13px; font-weight: 800; }
+.grid .rail { width: 30px; font-size: 15px; font-weight: 900; color: var(--accent); background: #fafbfc; }
+.grid .is-today { background: var(--accent-tint); }
+.grid thead .is-today { background: var(--accent); color: #fff; }
+.grid td { height: 52px; line-height: 1.35; font-weight: 700; }
+.grid td small { display: block; font-weight: 400; color: var(--muted); font-size: 10px; }
+
+/* ---- 年間スケジュール（一覧） ---- */
+.month { scroll-margin-top: 12px; margin-bottom: 20px; }
+.month h2 { font-size: 16px; font-weight: 800; padding: 6px 0; border-bottom: 2px solid var(--ink); display: flex; align-items: baseline; gap: 8px; }
+.month h2 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 999px; padding: 1px 10px; }
+.month-empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+.ev { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.ev-date { text-align: center; line-height: 1.1; }
+.ev-day { font-size: 28px; font-weight: 900; font-variant-numeric: tabular-nums; }
+.ev-dow { font-size: 12px; font-weight: 700; color: var(--muted); }
+.ev-dow.sat { color: #2456c7; }
+.ev-dow.sun { color: var(--danger); }
+.ev-title { font-weight: 800; font-size: 17px; line-height: 1.4; }
+.ev-range { font-size: 13px; color: var(--muted); }
+.ev-memo { font-size: 14px; color: var(--muted); margin-top: 2px; }
+.tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.tag { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); }
+.tag.school { border-color: var(--ink); color: var(--ink); }
+.tag.changed { background: var(--danger); border-color: var(--danger); color: #fff; }
+
+/* ---- カレンダー ---- */
+.cal-nav { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.cal-nav h2 { font-size: 18px; font-weight: 800; }
+.cal-nav a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; font-weight: 800; }
+.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.cal-dow { background: #eef1f5; text-align: center; font-size: 12px; font-weight: 800; padding: 6px 0; }
+.cal-cell { background: var(--surface); min-height: 64px; padding: 3px; overflow: hidden; }
+.cal-cell.blank { background: #f8f9fb; }
+.cal-num { font-size: 12px; font-weight: 700; display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 999px; }
+.cal-cell.today .cal-num { background: var(--accent); color: #fff; }
+.cal-ev { display: block; font-size: 10px; line-height: 1.25; margin-top: 2px; padding: 1px 3px; border-radius: 3px; background: var(--accent-tint); color: var(--ink); border-left: 2px solid var(--accent); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cal-ev.school { background: #e9ecf1; border-left-color: var(--ink); }
+
+/* ---- 空・案内 ---- */
+.empty { background: var(--surface); border: 1px dashed var(--line); border-radius: var(--radius); padding: 28px 16px; text-align: center; color: var(--muted); }
+.empty strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 4px; }
+.notice { padding: 24px 0; }
+.notice a { color: var(--accent); font-weight: 700; }
+
+/* ---- 先生・管理者 ---- */
+.staff-bar { background: var(--ink); color: #fff; }
+.staff-bar-inner { max-width: 640px; margin: 0 auto; padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.staff-bar .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.staff-bar .btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.5); min-height: 36px; padding: 4px 12px; }
+.back { display: inline-block; padding: 12px 0; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 14px; }
+.h1 { font-size: 22px; font-weight: 800; line-height: 1.35; margin-bottom: 16px; }
+.h2 { font-size: 16px; font-weight: 800; margin: 24px 0 8px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
+.form { display: grid; gap: 12px; }
+.field { display: grid; gap: 4px; font-size: 14px; font-weight: 700; }
+.field > span { color: var(--muted); font-weight: 700; }
+.input, .select, .textarea {
+  width: 100%; min-height: 46px; padding: 10px 12px; border: 1px solid #b9c1cd; border-radius: 8px; background: #fff; font-weight: 400;
+}
+.textarea { min-height: 84px; resize: vertical; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 46px; padding: 8px 18px; border-radius: 8px; border: 1px solid #b9c1cd;
+  background: var(--surface); font-weight: 800; cursor: pointer; text-decoration: none;
+}
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.danger { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, white); }
+.btn.small { min-height: 36px; padding: 4px 12px; font-size: 14px; }
+.btn:disabled { opacity: .55; cursor: default; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.actions .primary { flex: 1; }
+.error { color: var(--danger); font-size: 14px; font-weight: 700; }
+.ok { color: #1a6b2f; font-size: 14px; font-weight: 700; }
+.list { list-style: none; padding: 0; margin: 0; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.list .grow { flex: 1; min-width: 0; }
+.list .t { font-weight: 800; }
+.list .s { font-size: 13px; color: var(--muted); }
+.menu { display: grid; gap: 10px; }
+.menu a { display: block; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; font-weight: 800; }
+.chips { display: grid; gap: 4px; }
+.chips label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 400; }
+.chips input { width: 20px; height: 20px; }
+.slot-grid td { cursor: pointer; }
+.slot-grid td.sel { outline: 3px solid var(--accent); outline-offset: -3px; background: var(--accent-tint); }
+.login { max-width: 400px; margin: 0 auto; padding: 48px 16px; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+@media (min-width: 560px) {
+  .grid { font-size: 14px; }
+  .cal-cell { min-height: 84px; }
+  .cal-ev { font-size: 11px; }
+}

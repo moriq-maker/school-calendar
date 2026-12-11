@@ -18,6 +18,7 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
   const [teacher, setTeacher] = useState("");
   const [room, setRoom] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
 
   function pick(weekday: Weekday, period: number) {
     const s = grid[period - 1][weekday - 1];
@@ -30,7 +31,9 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
 
   async function save() {
     if (!sel) return;
+    setBusy(true);
     const res = await saveSlot({ classId, term, ...sel, subject, teacher, room });
+    setBusy(false);
     if (!res.ok) return setError(res.error);
     setSel(null);
     router.refresh();
@@ -46,33 +49,52 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
 
   return (
     <div>
-      <table style={{ width: "100%", borderCollapse: "collapse", tableLayout: "fixed", fontSize: 12 }}>
-        <thead><tr><th style={{ width: 28 }} />{DAYS.map((d) => <th key={d}>{d}</th>)}</tr></thead>
+      <p className="picker-lead" style={{ marginBottom: 8 }}>直したいコマを押してください。</p>
+      <table className="grid slot-grid">
+        <thead>
+          <tr><th className="rail" />{DAYS.map((d) => <th key={d}>{d}</th>)}</tr>
+        </thead>
         <tbody>
           {grid.map((row, p) => (
             <tr key={p}>
-              <th>{p + 1}</th>
-              {row.map((s, d) => (
-                <td key={d} onClick={() => pick((d + 1) as Weekday, p + 1)}
-                  style={{ border: "1px solid #ddd", height: 44, cursor: "pointer", wordBreak: "break-all",
-                    background: sel?.weekday === d + 1 && sel.period === p + 1 ? "#cfe" : undefined }}>
-                  {s?.subject}
-                </td>
-              ))}
+              <th className="rail" scope="row">{p + 1}</th>
+              {row.map((s, d) => {
+                const on = sel?.weekday === d + 1 && sel.period === p + 1;
+                return (
+                  <td key={d} className={on ? "sel" : undefined} tabIndex={0}
+                    onClick={() => pick((d + 1) as Weekday, p + 1)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick((d + 1) as Weekday, p + 1); } }}>
+                    {s?.subject}
+                  </td>
+                );
+              })}
             </tr>
           ))}
         </tbody>
       </table>
+
       {sel && (
-        <div style={{ display: "grid", gap: 8, marginTop: 12 }}>
-          <strong>{DAYS[sel.weekday - 1]}曜 {sel.period}限</strong>
-          <input placeholder="科目名" value={subject} onChange={(e) => setSubject(e.target.value)} style={{ padding: 10 }} />
-          <input placeholder="先生名（任意）" value={teacher} onChange={(e) => setTeacher(e.target.value)} style={{ padding: 10 }} />
-          <input placeholder="教室（任意）" value={room} onChange={(e) => setRoom(e.target.value)} style={{ padding: 10 }} />
-          {error && <p role="alert" style={{ color: "#c00", margin: 0 }}>{error}</p>}
-          <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={save} style={{ padding: 12, flex: 1 }}>保存</button>
-            <button onClick={clear}>このコマを空にする</button>
+        <div className="form panel" style={{ marginTop: 16 }}>
+          <h2 className="h2" style={{ margin: 0 }}>{DAYS[sel.weekday - 1]}曜日　{sel.period}限</h2>
+          <label className="field">
+            <span>科目名</span>
+            <input className="input" value={subject} onChange={(e) => setSubject(e.target.value)} />
+          </label>
+          <div className="row">
+            <label className="field">
+              <span>先生（任意）</span>
+              <input className="input" value={teacher} onChange={(e) => setTeacher(e.target.value)} />
+            </label>
+            <label className="field">
+              <span>教室（任意）</span>
+              <input className="input" value={room} onChange={(e) => setRoom(e.target.value)} />
+            </label>
+          </div>
+          {error && <p role="alert" className="error">{error}</p>}
+          <div className="actions">
+            <button className="btn primary" onClick={save} disabled={busy}>保存する</button>
+            <button className="btn danger" onClick={clear}>このコマを空にする</button>
+            <button className="btn" onClick={() => setSel(null)}>やめる</button>
           </div>
         </div>
       )}

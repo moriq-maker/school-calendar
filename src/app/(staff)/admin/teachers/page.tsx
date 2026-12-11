@@ -12,16 +12,16 @@ export const dynamic = "force-dynamic";
 export default async function TeachersPage() {
   const ctx = await getStaffContext();
   if (!ctx) redirect("/login");
-  if (ctx.role !== "admin") return <main style={{ padding: 16 }}><p>権限がありません。</p></main>;
+  if (ctx.role !== "admin") return <main className="notice"><p>管理者だけが開けるページです。</p></main>;
   const classes = await listClasses(fiscalYearOf(todayJst()));
   const teachers = await listTeachers();
   return (
-    <main style={{ padding: 16, maxWidth: 480, margin: "0 auto" }}>
-      <Link href="/admin">← 戻る</Link>
-      <h1 style={{ fontSize: 20 }}>先生アカウント</h1>
+    <main>
+      <Link className="back" href="/admin">← 管理者メニューに戻る</Link>
+      <h1 className="h1">先生のアカウント</h1>
       <CreateTeacherForm classes={classes} />
-      <h2 style={{ fontSize: 16, marginTop: 24 }}>登録済み</h2>
-      {teachers.length === 0 && <p>まだいません。</p>}
+      <h2 className="h2">登録済みの先生</h2>
+      {teachers.length === 0 && <div className="empty"><strong>先生は、まだ登録されていません</strong>上のフォームから作れます。</div>}
       {teachers.map((t) => <AssignForm key={t.userId} userId={t.userId} email={t.email} classes={classes} current={t.classIds} />)}
     </main>
   );
