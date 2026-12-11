@@ -33,3 +33,8 @@ export async function getStaffContext(): Promise<StaffContext | null> {
     classIds: (rows ?? []).map((r) => r.class_id as string),
   };
 }
+
+export async function getAdminContext(): Promise<StaffContext | null> {
+  const ctx = await getStaffContext();
+  return ctx?.role === "admin" ? ctx : null;
+}
