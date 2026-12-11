@@ -199,3 +199,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .skeleton { background: var(--line); border-radius: 12px; animation: skeleton-pulse 1.2s ease-in-out infinite; }
 @keyframes skeleton-pulse { 50% { opacity: 0.5; } }
 @media (prefers-reduced-motion: reduce) { .skeleton { animation: none; } }
+
+.staff-bar .bar-actions { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.staff-bar .bar-link { color: #fff; font-size: 13px; text-underline-offset: 3px; }
+.ok { color: #0b6b3a; font-weight: 700; font-size: 14px; }

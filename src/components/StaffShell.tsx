@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/LogoutButton";
 import { getStaffContext } from "@/lib/auth";
@@ -11,7 +12,10 @@ export async function StaffShell({ children }: { children: React.ReactNode }) {
       <header className="staff-bar">
         <div className="staff-bar-inner">
           <span className="who">{ctx.email}（{ctx.role === "admin" ? "管理者" : "担任"}）</span>
-          <LogoutButton />
+          <span className="bar-actions">
+            <Link href="/staff/password" className="bar-link">パスワード変更</Link>
+            <LogoutButton />
+          </span>
         </div>
       </header>
       <div className="shell page">{children}</div>
