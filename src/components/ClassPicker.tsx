@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { deptClass, sortDepartments } from "@/lib/departments";
 import { REMEMBERED_CLASS_KEY, resolveRememberedClass } from "@/lib/rememberedClass";
+import { BrandBar } from "@/components/BrandBar";
 import type { ClassInfo } from "@/lib/types";
 
 export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; autoRedirect: boolean }) {
@@ -38,6 +39,8 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
   }
 
   return (
+    <>
+    <BrandBar />
     <main className="shell">
       <h1 className="picker-title">自分のクラスを選ぶ</h1>
       <p className="picker-lead">選んだクラスは、この端末に覚えておきます。</p>
@@ -59,5 +62,6 @@ export function ClassPicker({ classes, autoRedirect }: { classes: ClassInfo[]; a
       ))}
       </div>
     </main>
+    </>
   );
 }
