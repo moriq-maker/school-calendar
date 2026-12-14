@@ -20,7 +20,8 @@ export function TodayLessons({ slots, today, now }: { slots: TimetableSlot[]; to
   }
 
   const mine = slots.filter((s) => s.weekday === weekday).sort((a, b) => a.period - b.period);
-  const last = Math.max(0, ...slots.map((s) => s.period));
+  // その日の最後の授業の時限まで表示する（2限で終わる日は2限まで）。間の空きコマは「なし」で表示。
+  const last = Math.max(0, ...mine.map((s) => s.period));
   const periods = Array.from({ length: last }, (_, i) => i + 1);
   const nowPeriod = currentPeriod(now);
 
