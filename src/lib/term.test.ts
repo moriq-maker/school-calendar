@@ -15,7 +15,13 @@ describe("termOf", () => {
   it("is second term on the switch date", () => {
     expect(termOf("2026-10-01", "2026-10-01")).toBe("second");
   });
-  it("is first term when no switch date is registered", () => {
-    expect(termOf("2026-10-01", null)).toBe("first");
+  it("without a switch date: April to August is first term (summer break included)", () => {
+    expect(termOf("2026-04-01", null)).toBe("first");
+    expect(termOf("2026-08-31", null)).toBe("first");
+  });
+  it("without a switch date: September to March is second term", () => {
+    expect(termOf("2026-09-01", null)).toBe("second");
+    expect(termOf("2026-12-14", null)).toBe("second");
+    expect(termOf("2027-03-31", null)).toBe("second");
   });
 });
