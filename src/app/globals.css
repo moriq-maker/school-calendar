@@ -131,7 +131,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grid td small { display: block; font-weight: 400; color: var(--muted); font-size: 10px; }
 
 /* ---- 年間スケジュール（一覧） ---- */
-.month { scroll-margin-top: 12px; margin-bottom: 20px; }
+.month { scroll-margin-top: 130px; margin-bottom: 20px; }
 .month h2 { font-size: 16px; font-weight: 800; padding: 6px 0; border-bottom: 2px solid var(--accent); display: flex; align-items: baseline; gap: 8px; }
 .month h2 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--school-red); border-radius: 999px; padding: 1px 10px; }
 .month-empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
@@ -355,3 +355,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
   .panel > .form { max-width: 640px; }
 }
 @media (min-width: 768px) { .brand-bar-inner { padding: 0 24px; } .brand-logo { height: 44px; } }
+
+/* 一覧↔カレンダーの切り替えは、スクロールしても画面上部に残す */
+.view-switch { position: sticky; top: 57px; z-index: 15; background: var(--paper); margin: 0 -16px 8px; padding: 8px 16px 0; }
+.view-switch .seg { margin: 0 0 8px; }
+@media (min-width: 768px) { .view-switch { margin: 0 -24px 8px; padding: 8px 24px 0; } }
+@media (min-width: 900px) { .view-switch { top: 52px; } .month { scroll-margin-top: 130px; } }
