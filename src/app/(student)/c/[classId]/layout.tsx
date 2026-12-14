@@ -29,6 +29,7 @@ export default async function ClassLayout({
   return (
     <div className={`${deptClass(cls.departmentName)} with-tabbar`}>
       <RememberClass classId={cls.id} />
+      <div className="site-head">
       <BrandBar />
       <header className="app-head">
         <div className="app-head-inner">
@@ -38,6 +39,7 @@ export default async function ClassLayout({
           <Link href="/classes" className="change-class">クラス変更</Link>
         </div>
       </header>
+      </div>
       <div className="shell page">{children}</div>
       <ClassTabs classId={cls.id} />
     </div>
