@@ -103,7 +103,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
         <ul style={{ margin: "0 0 16px", paddingLeft: 20 }}>
           {done.slots > 0 && <li>時間割: {done.slots}コマ</li>}
           {done.events > 0 && <li>予定: {done.events}件{done.skippedEvents > 0 && `（同じ予定が既にあるため ${done.skippedEvents}件は登録しませんでした）`}</li>}
-          {done.syllabi > 0 && <li>授業計画: {done.syllabi}科目</li>}
+          {done.syllabi > 0 && <li>シラバス: {done.syllabi}科目</li>}
         </ul>
         <button className="btn primary" onClick={() => setDone(null)}>続けて取り込む</button>
       </div>
@@ -123,7 +123,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
           onDrop={(e) => { e.preventDefault(); setOver(false); addFiles(e.dataTransfer.files); }}
         >
           <strong>CSVファイルを選ぶ（またはここにドロップ）</strong>
-          <span>時間割・年間予定・授業計画のCSV。複数まとめて選べます</span>
+          <span>時間割・年間予定・シラバスのCSV。複数まとめて選べます</span>
         </div>
         <input ref={input} type="file" accept=".csv,text/csv" multiple hidden onChange={(e) => { if (e.target.files) addFiles(e.target.files); e.target.value = ""; }} />
         {files.length > 0 && (
@@ -230,7 +230,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
       {syl.map((s, i) => (
         <section key={`sy${i}`} className={`panel${s.include ? "" : " imp-excluded"}`}>
           <div className="imp-head">
-            <h2 className="h2">授業計画: {s.subject}</h2>
+            <h2 className="h2">シラバス: {s.subject}</h2>
             <label className="imp-check"><input type="checkbox" checked={s.include} onChange={(e) => upSy(i, { include: e.target.checked })} />登録する</label>
           </div>
           <div className="form" style={{ marginTop: 8 }}>
@@ -264,7 +264,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
         {(!ttOk || !evOk || !syOk) && (
           <p className="error">
             選んでいない項目があります:{" "}
-            {[!ttOk && "時間割のクラス・学期", !evOk && "カレンダーの登録先", !syOk && "授業計画のクラス・学期"].filter(Boolean).join("、")}
+            {[!ttOk && "時間割のクラス・学期", !evOk && "カレンダーの登録先", !syOk && "シラバスのクラス・学期"].filter(Boolean).join("、")}
           </p>
         )}
         <div className="actions">

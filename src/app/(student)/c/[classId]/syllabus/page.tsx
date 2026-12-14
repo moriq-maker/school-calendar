@@ -54,8 +54,8 @@ export default async function SyllabusPage({ params }: { params: Promise<{ class
     return (
       <main>
         <div className="empty">
-          <strong>授業計画は、まだ登録されていません</strong>
-          登録されると、科目ごとの授業計画をここで見られます。
+          <strong>シラバスは、まだ登録されていません</strong>
+          登録されると、科目ごとのシラバスをここで見られます。
         </div>
       </main>
     );

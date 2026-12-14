@@ -18,7 +18,7 @@ export function ClassTabs({ classId }: { classId: string }) {
     { key: "today", href: base, label: "今日", active: path === base },
     { key: "timetable", href: `${base}/timetable`, label: "時間割", active: path.startsWith(`${base}/timetable`) },
     { key: "calendar", href: `${base}/schedule`, label: "カレンダー", active: path.startsWith(`${base}/schedule`) },
-    { key: "syllabus", href: `${base}/syllabus`, label: "授業計画", active: path.startsWith(`${base}/syllabus`) },
+    { key: "syllabus", href: `${base}/syllabus`, label: "シラバス", active: path.startsWith(`${base}/syllabus`) },
   ];
   return (
     <nav className="tabbar" aria-label="表示の切り替え">
