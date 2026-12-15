@@ -25,8 +25,15 @@ export default function LoginPage() {
     router.refresh();
   }
 
+  // 元の画面に戻る。?from= で来た画面（同じサイト内のパスのみ）があればそこへ、なければ生徒用のトップへ。
+  function goBack() {
+    const from = new URLSearchParams(window.location.search).get("from");
+    router.push(from && from.startsWith("/") && !from.startsWith("//") ? from : "/");
+  }
+
   return (
     <main className="login">
+      <button type="button" className="back back-btn" onClick={goBack}>← 戻る</button>
       <h1 className="h1">先生ログイン</h1>
       <form onSubmit={submit} className="form panel">
         <label className="field">

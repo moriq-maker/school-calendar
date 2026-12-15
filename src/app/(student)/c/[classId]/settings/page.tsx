@@ -19,7 +19,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ class
       <section className="panel">
         <h2 className="h2" style={{ marginTop: 0 }}>先生・管理者の方</h2>
         <p className="settings-note">時間割や予定を編集するには、ログインしてください。</p>
-        <Link href="/login" className="btn" style={{ marginTop: 12 }}>先生ログイン</Link>
+        <Link href={`/login?from=/c/${classId}/settings`} className="btn" style={{ marginTop: 12 }}>先生ログイン</Link>
       </section>
     </main>
   );
