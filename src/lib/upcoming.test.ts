@@ -3,7 +3,7 @@ import { eventsOn, groupUpcoming } from "./upcoming";
 import type { ScheduleEvent } from "./types";
 
 const ev = (id: string, s: string, e = s): ScheduleEvent => ({
-  id, classId: null, startDate: s, endDate: e, title: id, kind: "行事", updatedAt: "2026-01-01T00:00:00Z",
+  id, classId: null, startDate: s, endDate: e, title: id, kind: "行事", updatedAt: "2026-01-01T00:00:00Z", createdAt: "2026-01-01T00:00:00Z",
 });
 
 describe("upcoming", () => {

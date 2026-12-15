@@ -47,6 +47,7 @@ export function TodayLessons({ slots, today, now }: { slots: TimetableSlot[]; to
                 {s && (s.teacher || s.room) && (
                   <div className="lesson-sub">{[s.teacher, s.room].filter(Boolean).join("　")}</div>
                 )}
+                {s?.belongings && <div className="lesson-bring">持ち物：{s.belongings}</div>}
               </div>
             </div>
           );

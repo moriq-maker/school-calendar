@@ -24,6 +24,7 @@ export async function saveSlot(input: TimetableSlot): Promise<WriteResult> {
         subject: input.subject.trim(),
         teacher: input.teacher?.trim() || null,
         room: input.room?.trim() || null,
+        belongings: input.belongings?.trim() || null,
       },
       { onConflict: "class_id,term,weekday,period" },
     )
