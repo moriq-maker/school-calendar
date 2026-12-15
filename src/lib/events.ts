@@ -27,6 +27,12 @@ export function groupEventsByMonth(
   });
 }
 
+/** 作成後に修正され、その修正が直近 days 日以内なら true。作成したてのものは「変更」ではない。 */
+export function isRecentlyEdited(createdAt: string, updatedAt: string, now: Date, days = 7): boolean {
+  const edited = new Date(updatedAt).getTime() - new Date(createdAt).getTime() > 60_000;
+  return edited && isRecentlyChanged(updatedAt, now, days);
+}
+
 export function isRecentlyChanged(updatedAt: string, now: Date, days = 7): boolean {
   return now.getTime() - new Date(updatedAt).getTime() <= days * 24 * 60 * 60 * 1000;
 }

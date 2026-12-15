@@ -1,5 +1,10 @@
-import { groupEventsByMonth, isRecentlyChanged } from "@/lib/events";
+"use client";
+
+import { useState } from "react";
+import { EVENT_KINDS } from "@/lib/eventInput";
+import { groupEventsByMonth, isRecentlyEdited } from "@/lib/events";
 import { kindClass } from "@/lib/kinds";
+import { todayJst } from "@/lib/today";
 import type { ScheduleEvent } from "@/lib/types";
 
 const DOW = ["日", "月", "火", "水", "木", "金", "土"];
@@ -17,9 +22,27 @@ export function EventList({
   now: Date;
   currentMonth: string;
 }) {
+  const [kind, setKind] = useState<string | null>(null);
+  const today = todayJst(now);
+  const shown = kind ? events.filter((e) => e.kind === kind) : events;
+  const count = (k: string) => events.filter((e) => e.kind === k).length;
+  // 予定のない月は隠す（今月だけは見出しを残す）。絞り込み中は予定のある月だけ。
+  const months = groupEventsByMonth(shown, fiscalYear).filter(
+    (m) => m.events.length > 0 || (!kind && m.month === currentMonth),
+  );
+
   return (
     <div>
-      {groupEventsByMonth(events, fiscalYear).map(({ month, events: list }) => (
+      <div className="filter" role="group" aria-label="種類で絞り込む">
+        <button type="button" className="chip" aria-pressed={kind === null} onClick={() => setKind(null)}>すべて</button>
+        {EVENT_KINDS.filter((k) => count(k) > 0).map((k) => (
+          <button key={k} type="button" className={`chip ${kindClass(k)}`} aria-pressed={kind === k} onClick={() => setKind(kind === k ? null : k)}>
+            {k}<span>{count(k)}</span>
+          </button>
+        ))}
+      </div>
+      {months.length === 0 && <p className="month-empty">この種類の予定はありません</p>}
+      {months.map(({ month, events: list }) => (
         <section key={month} id={`m-${month}`} className="month">
           <h2>
             {month.slice(0, 4)}年{Number(month.slice(5))}月
@@ -31,7 +54,7 @@ export function EventList({
             list.map((e) => {
               const w = dow(e.startDate);
               return (
-                <article key={e.id} className={`ev ${kindClass(e.kind)}`}>
+                <article key={e.id} className={`ev ${kindClass(e.kind)}${e.endDate < today ? " past" : ""}`}>
                   <div className="ev-date">
                     <div className="ev-day">{Number(e.startDate.slice(8, 10))}</div>
                     <div className={`ev-dow${w === 6 ? " sat" : w === 0 ? " sun" : ""}`}>{DOW[w]}</div>
@@ -43,7 +66,7 @@ export function EventList({
                     <div className="tags">
                       <span className="tag kind">{e.kind}</span>
                       {e.classId === null && <span className="tag school">全校</span>}
-                      {isRecentlyChanged(e.updatedAt, now) && <span className="tag changed">変更あり</span>}
+                      {isRecentlyEdited(e.createdAt, e.updatedAt, now) && <span className="tag changed">内容を変更</span>}
                     </div>
                   </div>
                 </article>

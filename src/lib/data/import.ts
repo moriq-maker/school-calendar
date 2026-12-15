@@ -31,13 +31,13 @@ export async function commitImport(payload: CommitPayload): Promise<CommitResult
     for (const s of t.slots) {
       const slot = {
         classId: t.classId, term: t.term, weekday: s.weekday as Weekday, period: s.period,
-        subject: s.subject, teacher: s.teacher || undefined, room: s.room || undefined,
+        subject: s.subject, teacher: s.teacher || undefined, room: s.room || undefined, belongings: s.belongings || undefined,
       };
       const bad = checkSlotInput(slot);
       if (bad) return { ok: false, error: `時間割: ${bad}（${s.subject}）` };
       rows.push({
         class_id: t.classId, term: t.term, weekday: s.weekday, period: s.period,
-        subject: s.subject.trim(), teacher: s.teacher.trim() || null, room: s.room.trim() || null,
+        subject: s.subject.trim(), teacher: s.teacher.trim() || null, room: s.room.trim() || null, belongings: s.belongings.trim() || null,
       });
     }
     if (rows.length === 0) continue;

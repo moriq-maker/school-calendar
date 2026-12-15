@@ -3,7 +3,7 @@ import { groupEventsByMonth, isRecentlyChanged, mergeEvents, validateEventRange 
 import type { ScheduleEvent } from "./types";
 
 const ev = (id: string, start: string, end: string, classId: string | null = "c1", title = id): ScheduleEvent => ({
-  id, classId, startDate: start, endDate: end, title, kind: "行事", updatedAt: "2026-04-01T00:00:00Z",
+  id, classId, startDate: start, endDate: end, title, kind: "行事", updatedAt: "2026-04-01T00:00:00Z", createdAt: "2026-04-01T00:00:00Z",
 });
 
 describe("groupEventsByMonth", () => {
@@ -44,5 +44,19 @@ describe("validateEventRange", () => {
   it("rejects an end date before the start date", () => {
     expect(validateEventRange("2026-04-02", "2026-04-01")).toBe(false);
     expect(validateEventRange("2026-04-01", "2026-04-01")).toBe(true);
+  });
+});
+
+import { isRecentlyEdited } from "./events";
+describe("isRecentlyEdited", () => {
+  const now = new Date("2026-12-14T00:00:00Z");
+  it("作成したて（更新=作成）は変更ではない", () => {
+    expect(isRecentlyEdited("2026-12-13T00:00:00Z", "2026-12-13T00:00:10Z", now)).toBe(false);
+  });
+  it("作成後に直近で修正されていれば変更あり", () => {
+    expect(isRecentlyEdited("2026-11-01T00:00:00Z", "2026-12-13T00:00:00Z", now)).toBe(true);
+  });
+  it("修正が古ければ変更なし", () => {
+    expect(isRecentlyEdited("2026-10-01T00:00:00Z", "2026-11-01T00:00:00Z", now)).toBe(false);
   });
 });

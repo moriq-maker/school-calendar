@@ -10,6 +10,7 @@ interface EventRow {
   kind: string;
   memo: string | null;
   updated_at: string;
+  created_at: string;
 }
 
 export const toEvent = (r: EventRow): ScheduleEvent => ({
@@ -21,6 +22,7 @@ export const toEvent = (r: EventRow): ScheduleEvent => ({
   kind: r.kind,
   memo: r.memo ?? undefined,
   updatedAt: r.updated_at,
+  createdAt: r.created_at,
 });
 
 /** その年度（4月〜翌3月）にかかる、クラスの予定と全校共通行事。 */
@@ -31,7 +33,7 @@ export async function listEvents(
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("events")
-    .select("id, class_id, start_date, end_date, title, kind, memo, updated_at")
+    .select("id, class_id, start_date, end_date, title, kind, memo, updated_at, created_at")
     .or(`class_id.eq.${classId},class_id.is.null`)
     .lte("start_date", `${fiscalYear + 1}-03-31`)
     .gte("end_date", `${fiscalYear}-04-01`)

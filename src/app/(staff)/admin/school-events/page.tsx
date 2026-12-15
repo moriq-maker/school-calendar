@@ -17,7 +17,7 @@ export default async function SchoolEventsPage() {
   const supabase = await createServerSupabase();
   const { data } = await supabase
     .from("events")
-    .select("id, class_id, start_date, end_date, title, kind, memo, updated_at")
+    .select("id, class_id, start_date, end_date, title, kind, memo, updated_at, created_at")
     .is("class_id", null)
     .gte("end_date", `${fy}-04-01`)
     .lte("start_date", `${fy + 1}-03-31`)

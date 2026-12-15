@@ -12,7 +12,7 @@ describe("normalizeImport", () => {
         { weekday: 3, period: 2, subject: "" },
       ] }],
     });
-    expect(r.timetables[0].slots).toEqual([{ weekday: 2, period: 1, subject: "クラウド概論", teacher: "小山", room: "611" }]);
+    expect(r.timetables[0].slots).toEqual([{ weekday: 2, period: 1, subject: "クラウド概論", teacher: "小山", room: "611", belongings: "" }]);
     expect(r.timetables[0].term).toBe("second");
   });
 

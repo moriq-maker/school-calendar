@@ -16,6 +16,7 @@ export interface TimetableSlot {
   subject: string;
   teacher?: string;
   room?: string;
+  belongings?: string;
 }
 
 /** 日付は YYYY-MM-DD、updatedAt は ISO 文字列。classId が null なら全校共通行事。 */
@@ -28,4 +29,5 @@ export interface ScheduleEvent {
   kind: string;
   memo?: string;
   updatedAt: string;
+  createdAt: string;
 }
