@@ -85,7 +85,7 @@ export function importFromCsvTexts(files: { name: string; text: string }[]): Imp
 
     if (kind === "timetable") {
       const iW = col(table, "曜日"), iP = col(table, "時限"), iS = col(table, "科目"), iT = col(table, "先生", "担当", "担当教員");
-      const iR = col(table, "教室"), iTerm = col(table, "学期", "期別", "期"), iC = col(table, "クラス");
+      const iR = col(table, "教室"), iB = col(table, "持ち物", "持ち物・準備"), iTerm = col(table, "学期", "期別", "期"), iC = col(table, "クラス");
       // クラス・学期の組ごとに時間割を分ける
       const groups = new Map<string, { classLabel: string; term: string | null; slots: unknown[] }>();
       for (const r of table.rows) {
@@ -94,7 +94,7 @@ export function importFromCsvTexts(files: { name: string; text: string }[]): Imp
         const key = `${classLabel}|${term}`;
         if (!groups.has(key)) groups.set(key, { classLabel, term, slots: [] });
         groups.get(key)!.slots.push({
-          weekday: parseWeekday(get(r, iW)), period: get(r, iP).replace(/\D/g, ""), subject: get(r, iS), teacher: get(r, iT), room: get(r, iR),
+          weekday: parseWeekday(get(r, iW)), period: get(r, iP).replace(/\D/g, ""), subject: get(r, iS), teacher: get(r, iT), room: get(r, iR), belongings: get(r, iB),
         });
       }
       raw.timetables.push(...groups.values());
@@ -152,7 +152,7 @@ export function importFromCsvTexts(files: { name: string; text: string }[]): Imp
 
 const bom = "﻿";
 export const TEMPLATES: { name: string; label: string; text: string }[] = [
-  { name: "時間割テンプレート.csv", label: "時間割", text: `${bom}曜日,時限,科目,先生,教室,学期,クラス\n月,1,Linux設計,小野,632教室,後期,ITスペシャリスト科 3年A組\n火,1,クラウド概論,小山,611教室,後期,ITスペシャリスト科 3年A組\n` },
+  { name: "時間割テンプレート.csv", label: "時間割", text: `${bom}曜日,時限,科目,先生,教室,持ち物,学期,クラス\n月,1,Linux設計,小野,632教室,ノートPC,後期,ITスペシャリスト科 3年A組\n火,1,クラウド概論,小山,611教室,,後期,ITスペシャリスト科 3年A組\n` },
   { name: "年間予定テンプレート.csv", label: "年間予定", text: `${bom}タイトル,開始日,終了日,種別,メモ\n後期開始,2026-10-01,2026-10-01,行事,\n後期末試験,2026-12-14,2026-12-18,試験,教室は掲示板で確認\n` },
   { name: "シラバステンプレート.csv", label: "シラバス", text: `${bom}科目,学期,担当,クラス,単位,週コマ,形式,概要,試験,課題,他,教科書,副教材,回,内容,細目\nクラウド概論,後期,小山 将彦,3A3B,2,1,講義,AWSの技術や仕組みを学ぶ,80,0,20,AWS認定 クラウドプラクティショナー,オリジナル,1,オリエンテーション,学習内容・日程・評価について\n,,,,,,,,,,,,,2,AWSクラウドの概念,オンプレミスとクラウドの違い\n` },
 ];

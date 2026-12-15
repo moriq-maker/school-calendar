@@ -40,7 +40,7 @@ export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today:
               <tr key={p}>
                 <th className="rail" scope="row">
                   {p + 1}
-                  {pt && <small>{pt.start.replace(/^0/, "")}</small>}
+                  {pt && <small>{pt.start.replace(/^0/, "")}<br />{pt.end.replace(/^0/, "")}</small>}
                 </th>
                 {row.map((slot, d) => (
                   <td key={d} className={today === d + 1 ? "is-today" : undefined}>
@@ -63,6 +63,7 @@ export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today:
             <div><dt>曜日・時限</dt><dd>{DAYS[picked.weekday - 1]}曜 {picked.period}限{t && `（${t.start}–${t.end}）`}</dd></div>
             {picked.teacher && <div><dt>担当</dt><dd>{picked.teacher}</dd></div>}
             {picked.room && <div><dt>教室</dt><dd>{picked.room}</dd></div>}
+            {picked.belongings && <div><dt>持ち物</dt><dd>{picked.belongings}</dd></div>}
           </dl>
         )}
       </Sheet>

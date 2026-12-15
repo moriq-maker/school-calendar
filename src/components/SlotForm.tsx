@@ -17,6 +17,7 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
   const [subject, setSubject] = useState("");
   const [teacher, setTeacher] = useState("");
   const [room, setRoom] = useState("");
+  const [belongings, setBelongings] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -26,13 +27,14 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
     setSubject(s?.subject ?? "");
     setTeacher(s?.teacher ?? "");
     setRoom(s?.room ?? "");
+    setBelongings(s?.belongings ?? "");
     setError(null);
   }
 
   async function save() {
     if (!sel) return;
     setBusy(true);
-    const res = await saveSlot({ classId, term, ...sel, subject, teacher, room });
+    const res = await saveSlot({ classId, term, ...sel, subject, teacher, room, belongings });
     setBusy(false);
     if (!res.ok) return setError(res.error);
     setSel(null);
@@ -90,6 +92,10 @@ export function TimetableEditor({ classId, term, slots }: { classId: string; ter
               <input className="input" value={room} onChange={(e) => setRoom(e.target.value)} />
             </label>
           </div>
+          <label className="field">
+            <span>持ち物（任意）</span>
+            <input className="input" value={belongings} onChange={(e) => setBelongings(e.target.value)} placeholder="例: ノートPC、教科書" />
+          </label>
           {error && <p role="alert" className="error">{error}</p>}
           <div className="actions">
             <button className="btn primary" onClick={save} disabled={busy}>保存する</button>

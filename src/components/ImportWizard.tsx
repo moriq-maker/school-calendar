@@ -178,7 +178,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
           <TimetableGrid slots={t.slots.map((s): TimetableSlot => ({ ...s, classId: t.classId, term: (t.term || "first") as Term, weekday: s.weekday as Weekday, teacher: s.teacher || undefined, room: s.room || undefined }))} today={null} />
           <div className="imp-scroll" style={{ marginTop: 12 }}>
             <table className="imp-table">
-              <thead><tr><th>曜日</th><th>時限</th><th>科目</th><th>先生</th><th>教室</th><th /></tr></thead>
+              <thead><tr><th>曜日</th><th>時限</th><th>科目</th><th>先生</th><th>教室</th><th>持ち物</th><th /></tr></thead>
               <tbody>
                 {t.slots.map((s, k) => {
                   const up = (patch: Partial<ImportSlot>) => upTt(i, { slots: t.slots.map((x, j) => (j === k ? { ...x, ...patch } : x)) });
@@ -189,6 +189,7 @@ export function ImportWizard({ classes }: { classes: ClassInfo[] }) {
                       <td><input className="input" value={s.subject} onChange={(e) => up({ subject: e.target.value })} aria-label="科目" /></td>
                       <td><input className="input" value={s.teacher} onChange={(e) => up({ teacher: e.target.value })} aria-label="先生" /></td>
                       <td><input className="input" value={s.room} onChange={(e) => up({ room: e.target.value })} aria-label="教室" /></td>
+                      <td><input className="input" value={s.belongings} onChange={(e) => up({ belongings: e.target.value })} aria-label="持ち物" /></td>
                       <td><button className="btn small danger" onClick={() => upTt(i, { slots: t.slots.filter((_, j) => j !== k) })}>削除</button></td>
                     </tr>
                   );

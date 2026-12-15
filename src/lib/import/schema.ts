@@ -7,6 +7,7 @@ export interface ImportSlot {
   subject: string;
   teacher: string;
   room: string;
+  belongings: string;
 }
 export interface ImportTimetable {
   classLabel: string; // 資料に書かれた学科・学年・組（例: ITスペシャリスト科 3年A組）
@@ -69,7 +70,7 @@ export function normalizeImport(raw: unknown): ImportResult {
       const key = `${weekday}-${period}`;
       if (seen.has(key)) continue; // 同じコマは最初の1件だけ
       seen.add(key);
-      slots.push({ weekday, period, subject, teacher: str(x.teacher), room: str(x.room) });
+      slots.push({ weekday, period, subject, teacher: str(x.teacher), room: str(x.room), belongings: str(x.belongings) });
     }
     return { classLabel: str(o.classLabel), term: term(o.term), slots };
   }).filter((t) => t.slots.length > 0);
