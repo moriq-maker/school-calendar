@@ -51,9 +51,6 @@ export function EventCalendar({ events, month, today }: { events: ScheduleEvent[
             >
               <span className="cal-num">{day}</span>
               {holiday && <span className="cal-holiday">{holiday}</span>}
-              <span className="cal-dots" aria-hidden="true">
-                {list.slice(0, 4).map((e) => <i key={e.id} className={kindClass(e.kind)} />)}
-              </span>
               {list.slice(0, 2).map((e) => (
                 <span key={e.id} className={`cal-ev ${kindClass(e.kind)}`}>{e.title}</span>
               ))}
@@ -86,7 +83,6 @@ export function EventCalendar({ events, month, today }: { events: ScheduleEvent[
           <li key={k}><i className={kindClass(k)} />{k}</li>
         ))}
         <li><b className="legend-red">赤い日付</b>祝日・日曜</li>
-        <li><span className="tag school">全校</span>全校共通</li>
       </ul>
     </>
   );
