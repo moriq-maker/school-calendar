@@ -442,9 +442,12 @@ html[data-cb="cb"] {
 .splash { display: none; }
 html[data-splash] .splash {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 22px;
-  background: linear-gradient(135deg, #f0403a, #b80b0b); pointer-events: none;
+  background: linear-gradient(180deg, #d32d26 0%, #c01a14 55%, #a80c0c 100%); pointer-events: none;
   animation: splash-out 0.45s ease 1.55s forwards;
 }
+/* iPhone のホーム画面アプリでは、上のステータスバー部分に画面の背景色が見える。演出中だけ同じ赤にそろえる（Android のバー色 #d32d26 とも同じ） */
+html[data-splash] { background-color: #d32d26; animation: splash-html 0.45s ease 1.55s forwards; }
+@keyframes splash-html { to { background-color: var(--paper); } }
 .splash-card { position: relative; width: 168px; height: 168px; animation: splash-in 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
 .splash-card img { width: 100%; height: 100%; border-radius: 22%; box-shadow: 0 10px 30px rgb(0 0 0 / 0.3); }
 .splash-eye {
