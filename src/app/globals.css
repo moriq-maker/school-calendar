@@ -217,7 +217,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chips { display: grid; gap: 4px; }
 .chips label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 400; }
 .chips input { width: 20px; height: 20px; }
-.slot-grid td { cursor: pointer; }
+.slot-grid td { padding: 0; }
 .slot-grid td.sel { outline: 3px solid var(--accent); outline-offset: -3px; background: var(--accent-tint); }
 .login { max-width: 400px; margin: 0 auto; padding: 48px 16px; }
 
@@ -425,3 +425,7 @@ html[data-cb="cb"] {
 .today-btn { font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 2px 10px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-tint); }
 .offline-banner { background: #fff7e6; color: #5a4a1c; border-bottom: 1px solid #f0d9a8; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 12px; position: sticky; top: 0; z-index: 40; }
 @media (prefers-color-scheme: dark) { .offline-banner { background: #2a2312; color: #e8d9a8; border-color: #5a4a1c; } }
+
+/* ---- 先生向け：表で直接入力 ---- */
+.cell-input { display: block; width: 100%; height: 100%; min-height: 64px; resize: none; overflow: hidden; word-break: break-all; line-height: 1.3; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 700; font-size: inherit; padding: 4px 2px; color: var(--ink); }
+.cell-input:focus { outline: 3px solid var(--accent); outline-offset: -3px; background: var(--accent-tint); }
