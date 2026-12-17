@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { OfflineBanner } from "@/components/OfflineBanner";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "国際理工カレッジ 時間割", appleWebApp: { capable: true, title: "時間割", statusBarStyle: "default" } };
+export const metadata: Metadata = { title: "KRCスケジュール", appleWebApp: { capable: true, title: "KRCスケジュール", statusBarStyle: "default" } };
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#d32d26" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
