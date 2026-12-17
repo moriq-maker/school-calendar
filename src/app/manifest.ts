@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 /** ホーム画面に追加したときの名前・アイコン・起動時の見た目。 */
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "国際理工カレッジ 時間割・スケジュール",
-    short_name: "時間割",
+    name: "KRCスケジュール",
+    short_name: "KRCスケジュール",
     start_url: "/",
     display: "standalone",
     background_color: "#f4f6f9",
