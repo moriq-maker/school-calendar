@@ -4,6 +4,11 @@ export function eventsOn(events: ScheduleEvent[], date: string): ScheduleEvent[]
   return events.filter((e) => e.startDate <= date && date <= e.endDate);
 }
 
+/** その日が休み（種別「休み」の予定がある日）なら、その予定。なければ null。 */
+export function dayOffOn(events: ScheduleEvent[], date: string): ScheduleEvent | null {
+  return eventsOn(events, date).find((e) => e.kind === "休み") ?? null;
+}
+
 function addDays(date: string, n: number): string {
   const d = new Date(`${date}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + n);

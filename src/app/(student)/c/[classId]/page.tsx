@@ -6,7 +6,7 @@ import { mergeEvents } from "@/lib/events";
 import { nowHhmmJst } from "@/lib/periods";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayJst } from "@/lib/today";
-import { groupUpcoming } from "@/lib/upcoming";
+import { dayOffOn, groupUpcoming } from "@/lib/upcoming";
 
 export const dynamic = "force-dynamic";
 
@@ -20,11 +20,13 @@ export default async function TodayPage({ params }: { params: Promise<{ classId:
     getTimetable(classId, term),
     listEvents(classId, fiscalYear),
   ]);
-  const groups = groupUpcoming(mergeEvents(classEvents, schoolEvents), today, 14);
+  const events = mergeEvents(classEvents, schoolEvents);
+  const groups = groupUpcoming(events, today, 14);
+  const dayOff = dayOffOn(events, today);
 
   return (
     <main className="today-grid">
-      <TodayLessons slots={slots} today={today} now={nowHhmmJst()} />
+      <TodayLessons slots={slots} today={today} now={nowHhmmJst()} dayOff={dayOff?.title ?? null} />
       <UpcomingEvents groups={groups} today={today} moreHref={`/c/${classId}/schedule?view=calendar`} />
     </main>
   );

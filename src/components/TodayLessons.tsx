@@ -5,8 +5,20 @@ import type { TimetableSlot } from "@/lib/types";
 const DAYS = ["月", "火", "水", "木", "金"];
 
 /** 今日の授業を時刻つきで縦に並べる。授業中の時限は強調する。now は "HH:MM"。 */
-export function TodayLessons({ slots, today, now }: { slots: TimetableSlot[]; today: string; now: string }) {
+export function TodayLessons({ slots, today, now, dayOff }: { slots: TimetableSlot[]; today: string; now: string; dayOff?: string | null }) {
   const weekday = todayWeekday(today);
+
+  // 年間予定に「休み」がある日は、時間割があっても授業なしとして表示する
+  if (dayOff) {
+    return (
+      <section className="today" aria-label="今日の授業">
+        <div className="empty" style={{ border: 0 }}>
+          <strong>今日は授業はありません</strong>
+          {dayOff}
+        </div>
+      </section>
+    );
+  }
 
   if (weekday === null) {
     return (
