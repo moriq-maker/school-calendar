@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { DisplaySettings } from "@/components/DisplaySettings";
+import { InstallGuide } from "@/components/InstallGuide";
 import { getClass } from "@/lib/data/classes";
 
 export const dynamic = "force-dynamic";
@@ -15,6 +17,14 @@ export default async function SettingsPage({ params }: { params: Promise<{ class
         <p className="settings-class">{cls ? `${cls.departmentName} ${cls.grade}年` : "不明なクラス"}</p>
         <p className="settings-note">選んだクラスは、この端末に覚えておきます。</p>
         <Link href="/classes" className="btn primary" style={{ marginTop: 12 }}>クラスを変更する</Link>
+      </section>
+      <section className="panel">
+        <h2 className="h2" style={{ marginTop: 0 }}>見やすさ</h2>
+        <DisplaySettings />
+      </section>
+      <section className="panel">
+        <h2 className="h2" style={{ marginTop: 0 }}>ホーム画面に追加</h2>
+        <InstallGuide />
       </section>
       <section className="panel">
         <h2 className="h2" style={{ marginTop: 0 }}>先生・管理者の方</h2>
