@@ -10,6 +10,8 @@ interface SlotRow {
   teacher: string | null;
   room: string | null;
   belongings: string | null;
+  created_at: string;
+  updated_at: string;
 }
 
 export const toSlot = (r: SlotRow): TimetableSlot => ({
@@ -21,13 +23,15 @@ export const toSlot = (r: SlotRow): TimetableSlot => ({
   teacher: r.teacher ?? undefined,
   room: r.room ?? undefined,
   belongings: r.belongings ?? undefined,
+  createdAt: r.created_at,
+  updatedAt: r.updated_at,
 });
 
 export async function getTimetable(classId: string, term: Term): Promise<TimetableSlot[]> {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("timetable_slots")
-    .select("class_id, term, weekday, period, subject, teacher, room, belongings")
+    .select("class_id, term, weekday, period, subject, teacher, room, belongings, created_at, updated_at")
     .eq("class_id", classId)
     .eq("term", term);
   if (error) throw new Error(error.message);

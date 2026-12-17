@@ -217,7 +217,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .chips { display: grid; gap: 4px; }
 .chips label { display: flex; align-items: center; gap: 8px; min-height: 40px; font-weight: 400; }
 .chips input { width: 20px; height: 20px; }
-.slot-grid td { cursor: pointer; }
+.slot-grid td { padding: 0; }
 .slot-grid td.sel { outline: 3px solid var(--accent); outline-offset: -3px; background: var(--accent-tint); }
 .login { max-width: 400px; margin: 0 auto; padding: 48px 16px; }
 
@@ -388,3 +388,44 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .back-btn { background: none; border: 0; cursor: pointer; padding: 12px 0; min-height: 44px; font: inherit; font-weight: 700; font-size: 14px; color: var(--muted); }
 .grid .rail .tilde { display: block; width: 1em; margin: 1px auto; line-height: 1; transform: rotate(90deg); font-size: 10px; color: var(--muted); }
+
+/* ---- 今日タブ：次の授業・更新のお知らせ ---- */
+.next-card { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+.next-card.live { box-shadow: 0 0 0 3px color-mix(in srgb, var(--school-red) 70%, transparent); }
+.next-card.done { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.next-label { font-size: 14px; font-weight: 700; opacity: .9; }
+.next-subject { font-size: 28px; font-weight: 900; line-height: 1.3; }
+.next-sub { font-size: 15px; opacity: .92; }
+.next-bring { margin-top: 6px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.18); border-radius: 8px; padding: 4px 10px; display: inline-block; }
+.update-notice { background: var(--accent-tint); border: 1px solid var(--accent-line); color: var(--accent); font-weight: 700; font-size: 14px; border-radius: 8px; padding: 8px 12px; margin: -4px 0 16px; }
+
+/* ---- 見やすさの設定（文字サイズ・色覚配慮） ---- */
+html[data-fs="large"] { zoom: 1.12; }
+html[data-fs="xlarge"] { zoom: 1.25; }
+html[data-cb="cb"] {
+  --k-event: #0072b2; --k-exam: #d55e00; --k-off: #009e73; --k-job: #cc79a7; --k-other: #6b7686;
+}
+@media (prefers-color-scheme: dark) {
+  html[data-cb="cb"] { --k-event: #56b4e9; --k-exam: #e69f00; --k-off: #4cd1a0; --k-job: #f0a3c9; --k-other: #9aa6b6; }
+}
+.seg button {
+  border: 0; background: none; padding: 7px 18px; border-radius: 999px; min-height: 40px;
+  font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer;
+}
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(24,33,47,.15); }
+.display-settings { display: grid; gap: 12px; }
+.display-settings .seg { margin: 0; flex-wrap: wrap; }
+.install details { border-top: 1px solid var(--line); padding: 4px 0; }
+.install summary { cursor: pointer; font-weight: 700; min-height: 44px; display: flex; align-items: center; }
+.install ol { margin: 0 0 8px; padding-left: 1.4em; display: grid; gap: 4px; font-size: 15px; }
+
+/* ---- 検索・今月へ戻る・オフライン ---- */
+.syl-search { margin-bottom: 8px; }
+.cal-title { display: grid; justify-items: center; gap: 2px; }
+.today-btn { font-size: 13px; font-weight: 700; color: var(--accent); text-decoration: none; padding: 2px 10px; border: 1px solid var(--accent-line); border-radius: 999px; background: var(--accent-tint); }
+.offline-banner { background: #fff7e6; color: #5a4a1c; border-bottom: 1px solid #f0d9a8; text-align: center; font-size: 13px; font-weight: 700; padding: 6px 12px; position: sticky; top: 0; z-index: 40; }
+@media (prefers-color-scheme: dark) { .offline-banner { background: #2a2312; color: #e8d9a8; border-color: #5a4a1c; } }
+
+/* ---- 先生向け：表で直接入力 ---- */
+.cell-input { display: block; width: 100%; height: 100%; min-height: 64px; resize: none; overflow: hidden; word-break: break-all; line-height: 1.3; border: 0; background: transparent; text-align: center; font: inherit; font-weight: 700; font-size: inherit; padding: 4px 2px; color: var(--ink); }
+.cell-input:focus { outline: 3px solid var(--accent); outline-offset: -3px; background: var(--accent-tint); }

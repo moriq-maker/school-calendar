@@ -17,6 +17,8 @@ export interface TimetableSlot {
   teacher?: string;
   room?: string;
   belongings?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 /** 日付は YYYY-MM-DD、updatedAt は ISO 文字列。classId が null なら全校共通行事。 */

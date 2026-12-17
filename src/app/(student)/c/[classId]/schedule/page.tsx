@@ -50,7 +50,10 @@ export default async function SchedulePage({
         <>
           <div className="cal-nav">
             <Link href={`${base}?view=calendar&month=${shiftMonth(shown, -1)}`} aria-label="前の月">＜</Link>
-            <h2>{shown.slice(0, 4)}年{Number(shown.slice(5))}月</h2>
+            <div className="cal-title">
+              <h2>{shown.slice(0, 4)}年{Number(shown.slice(5))}月</h2>
+              {shown !== currentMonth && <Link href={`${base}?view=calendar`} className="today-btn">今月へ戻る</Link>}
+            </div>
             <Link href={`${base}?view=calendar&month=${shiftMonth(shown, 1)}`} aria-label="次の月">＞</Link>
           </div>
           <EventCalendar events={events} month={shown} today={today} />
