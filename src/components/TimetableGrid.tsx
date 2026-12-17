@@ -40,7 +40,7 @@ export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today:
               <tr key={p}>
                 <th className="rail" scope="row">
                   {p + 1}
-                  {pt && <small>{pt.start.replace(/^0/, "")}<br />{pt.end.replace(/^0/, "")}</small>}
+                  {pt && <small>{pt.start.replace(/^0/, "")}<span className="tilde" aria-hidden="true">〜</span>{pt.end.replace(/^0/, "")}</small>}
                 </th>
                 {row.map((slot, d) => (
                   <td key={d} className={today === d + 1 ? "is-today" : undefined}>
