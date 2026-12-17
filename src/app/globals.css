@@ -388,3 +388,13 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 .back-btn { background: none; border: 0; cursor: pointer; padding: 12px 0; min-height: 44px; font: inherit; font-weight: 700; font-size: 14px; color: var(--muted); }
 .grid .rail .tilde { display: block; width: 1em; margin: 1px auto; line-height: 1; transform: rotate(90deg); font-size: 10px; color: var(--muted); }
+
+/* ---- 今日タブ：次の授業・更新のお知らせ ---- */
+.next-card { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 16px 18px; margin-bottom: 16px; }
+.next-card.live { box-shadow: 0 0 0 3px color-mix(in srgb, var(--school-red) 70%, transparent); }
+.next-card.done { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+.next-label { font-size: 14px; font-weight: 700; opacity: .9; }
+.next-subject { font-size: 28px; font-weight: 900; line-height: 1.3; }
+.next-sub { font-size: 15px; opacity: .92; }
+.next-bring { margin-top: 6px; font-size: 14px; font-weight: 700; background: rgba(255,255,255,.18); border-radius: 8px; padding: 4px 10px; display: inline-block; }
+.update-notice { background: var(--accent-tint); border: 1px solid var(--accent-line); color: var(--accent); font-weight: 700; font-size: 14px; border-radius: 8px; padding: 8px 12px; margin: -4px 0 16px; }

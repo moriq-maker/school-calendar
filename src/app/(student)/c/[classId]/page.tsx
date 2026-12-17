@@ -1,33 +1,65 @@
+import Link from "next/link";
+import { NextLessonCard } from "@/components/NextLessonCard";
 import { TodayLessons } from "@/components/TodayLessons";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { listEvents } from "@/lib/data/events";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
 import { mergeEvents } from "@/lib/events";
+import { latestEdit, nextLesson } from "@/lib/lessons";
 import { nowHhmmJst } from "@/lib/periods";
 import { fiscalYearOf, termOf } from "@/lib/term";
+import { todayWeekday } from "@/lib/timetable";
 import { todayJst } from "@/lib/today";
-import { dayOffOn, groupUpcoming } from "@/lib/upcoming";
+import { addDays, dayOffOn, groupUpcoming } from "@/lib/upcoming";
 
 export const dynamic = "force-dynamic";
 
-export default async function TodayPage({ params }: { params: Promise<{ classId: string }> }) {
+export default async function TodayPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ classId: string }>;
+  searchParams: Promise<{ day?: string }>;
+}) {
   const { classId } = await params;
+  const { day } = await searchParams;
+  const tomorrow = day === "tomorrow";
   const today = todayJst();
-  const fiscalYear = fiscalYearOf(today);
+  const target = tomorrow ? addDays(today, 1) : today;
+  const fiscalYear = fiscalYearOf(target);
   const secondStart = await getSecondTermStart(fiscalYear);
-  const term = termOf(today, secondStart);
+  const term = termOf(target, secondStart);
   const [slots, { classEvents, schoolEvents }] = await Promise.all([
     getTimetable(classId, term),
-    listEvents(classId, fiscalYear),
+    listEvents(classId, fiscalYearOf(today)),
   ]);
   const events = mergeEvents(classEvents, schoolEvents);
   const groups = groupUpcoming(events, today, 14);
-  const dayOff = dayOffOn(events, today);
+  const dayOff = dayOffOn(events, target);
+  const weekday = todayWeekday(target);
+  const todays = weekday === null || dayOff ? [] : slots.filter((s) => s.weekday === weekday);
+  const now = nowHhmmJst();
+  const base = `/c/${classId}`;
+
+  const nowDate = new Date();
+  const slotEdit = latestEdit(slots, nowDate);
+  const eventEdit = latestEdit(events, nowDate);
+  const notices = [slotEdit && "時間割", eventEdit && "予定"].filter(Boolean).join("・");
 
   return (
-    <main className="today-grid">
-      <TodayLessons slots={slots} today={today} now={nowHhmmJst()} dayOff={dayOff?.title ?? null} />
-      <UpcomingEvents groups={groups} today={today} moreHref={`/c/${classId}/schedule?view=calendar`} />
+    <main>
+      <div className="seg" role="group" aria-label="表示する日">
+        <Link href={base} replace aria-current={!tomorrow}>今日</Link>
+        <Link href={`${base}?day=tomorrow`} replace aria-current={tomorrow}>明日</Link>
+      </div>
+      {notices && !tomorrow && (
+        <p className="update-notice" role="status">{notices}が更新されました</p>
+      )}
+      {!tomorrow && <NextLessonCard next={nextLesson(todays, now)} />}
+      <div className="today-grid">
+        <TodayLessons slots={slots} today={target} now={tomorrow ? null : now} dayOff={dayOff?.title ?? null} label={tomorrow ? "明日" : "今日"} />
+        <UpcomingEvents groups={groups} today={today} moreHref={`${base}/schedule?view=calendar`} />
+      </div>
     </main>
   );
 }

@@ -5,7 +5,7 @@ import type { TimetableSlot } from "@/lib/types";
 const DAYS = ["月", "火", "水", "木", "金"];
 
 /** 今日の授業を時刻つきで縦に並べる。授業中の時限は強調する。now は "HH:MM"。 */
-export function TodayLessons({ slots, today, now, dayOff }: { slots: TimetableSlot[]; today: string; now: string; dayOff?: string | null }) {
+export function TodayLessons({ slots, today, now, dayOff, label = "今日" }: { slots: TimetableSlot[]; today: string; now: string | null; dayOff?: string | null; label?: string }) {
   const weekday = todayWeekday(today);
 
   // 年間予定に「休み」がある日は、時間割があっても授業なしとして表示する
@@ -13,7 +13,7 @@ export function TodayLessons({ slots, today, now, dayOff }: { slots: TimetableSl
     return (
       <section className="today" aria-label="今日の授業">
         <div className="empty" style={{ border: 0 }}>
-          <strong>今日は授業はありません</strong>
+          <strong>{label}は授業はありません</strong>
           {dayOff}
         </div>
       </section>
@@ -24,7 +24,7 @@ export function TodayLessons({ slots, today, now, dayOff }: { slots: TimetableSl
     return (
       <section className="today" aria-label="今日の授業">
         <div className="empty" style={{ border: 0 }}>
-          <strong>今日は授業のない日です</strong>
+          <strong>{label}は授業のない日です</strong>
           「時間割」タブで、来週の授業を確認できます。
         </div>
       </section>
@@ -35,16 +35,16 @@ export function TodayLessons({ slots, today, now, dayOff }: { slots: TimetableSl
   // その日の最後の授業の時限まで表示する（2限で終わる日は2限まで）。間の空きコマは「なし」で表示。
   const last = Math.max(0, ...mine.map((s) => s.period));
   const periods = Array.from({ length: last }, (_, i) => i + 1);
-  const nowPeriod = currentPeriod(now);
+  const nowPeriod = now === null ? null : currentPeriod(now);
 
   return (
     <section className="today" aria-label="今日の授業">
       <div className="today-head">
-        <h2>今日の授業</h2>
+        <h2>{label}の授業</h2>
         <span>{DAYS[weekday - 1]}曜日</span>
       </div>
       {mine.length === 0 ? (
-        <div className="empty" style={{ border: 0 }}><strong>今日の授業は登録されていません</strong></div>
+        <div className="empty" style={{ border: 0 }}><strong>{label}の授業は登録されていません</strong></div>
       ) : (
         periods.map((p) => {
           const s = mine.find((x) => x.period === p);
