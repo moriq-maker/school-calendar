@@ -427,16 +427,18 @@ html[data-cb="cb"] {
 @media (prefers-color-scheme: dark) { .offline-banner { background: #2a2312; color: #e8d9a8; border-color: #5a4a1c; } }
 
 /* 読み込み中：アイコンの周りを輪が回る */
-.loadmark { display: grid; justify-items: center; gap: 14px; padding: 18vh 0 0; color: var(--muted); font-size: 14px; }
+.loadmark { opacity: 0; animation: loadmark-in 0.3s ease 0.7s forwards; display: grid; justify-items: center; gap: 14px; padding: 18vh 0 0; color: var(--muted); font-size: 14px; }
 .loadmark p { margin: 0; }
 .loadmark-icon { position: relative; width: 104px; height: 104px; display: grid; place-items: center; }
 .loadmark-icon img { width: 64px; height: 64px; border-radius: 22%; box-shadow: 0 3px 10px rgb(0 0 0 / 0.18); }
 .loadmark-ring { position: absolute; inset: 0; border-radius: 50%; border: 4px solid var(--line); border-top-color: var(--school-red); animation: loadmark-spin 0.9s linear infinite; }
+/* 0.7秒たってもまだ読み込み中のときだけ、ふわっと表示する */
+@keyframes loadmark-in { to { opacity: 1; } }
 @keyframes loadmark-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .loadmark-ring { animation: loadmark-pulse 1.4s ease-in-out infinite; border-color: var(--school-red); } }
 @keyframes loadmark-pulse { 50% { opacity: 0.35; } }
 
-/* 起動時のあいさつ（1日1回） */
+/* 起動時のあいさつ（開いた最初の1回） */
 .splash { display: none; }
 html[data-splash] .splash {
   position: fixed; inset: 0; z-index: 1000; display: grid; place-content: center; justify-items: center; gap: 22px;
@@ -455,3 +457,7 @@ html[data-splash] .splash {
 @keyframes splash-eye { 0% { opacity: 0; transform: translate(-50%, -50%) scale(0.6); } 45% { opacity: 1; transform: translate(-50%, -50%) scale(1.6); } 100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1.2); } }
 @keyframes splash-text { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @keyframes splash-out { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) {
+  .splash-card, .splash-name { animation: none; }
+  .splash-eye { animation: none; opacity: 0.55; transform: translate(-50%, -50%) scale(1.2); }
+}
