@@ -135,7 +135,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .grid td small { display: block; font-weight: 400; color: var(--muted); font-size: 10px; }
 
 /* ---- 年間スケジュール（一覧） ---- */
-.month { scroll-margin-top: calc(var(--head-h) + 80px); margin-bottom: 20px; }
+.month { scroll-margin-top: calc(var(--head-h) + 140px); margin-bottom: 20px; }
 .month h2 { font-size: 16px; font-weight: 800; padding: 6px 0; border-bottom: 2px solid var(--accent); display: flex; align-items: baseline; gap: 8px; }
 .month h2 span { font-size: 12px; font-weight: 700; color: #fff; background: var(--school-red); border-radius: 999px; padding: 1px 10px; }
 .month-empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
@@ -363,12 +363,12 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .view-switch { position: sticky; top: var(--head-h); z-index: 15; background: var(--paper); margin: 0 -16px 8px; padding: 8px 16px 0; }
 .view-switch .seg { margin: 0 0 8px; }
 @media (min-width: 768px) { .view-switch { margin: 0 -24px 8px; padding: 8px 24px 0; } }
-@media (min-width: 900px) { .view-switch { top: calc(var(--head-h) + 52px); } .month { scroll-margin-top: calc(var(--head-h) + 130px); } }
+@media (min-width: 900px) { .view-switch { top: calc(var(--head-h) + 52px); } .filter { top: calc(var(--head-h) + 104px); } .month { scroll-margin-top: calc(var(--head-h) + 190px); } }
 .settings-class { font-size: 20px; font-weight: 800; }
 .settings-note { color: var(--muted); font-size: 14px; }
 
 /* ---- フィードバック対応（一覧の絞り込み・カレンダーの凡例・持ち物） ---- */
-.filter { display: flex; gap: 8px; overflow-x: auto; padding: 2px 0 12px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; }
+.filter { display: flex; gap: 8px; overflow-x: auto; padding: 6px 0 10px; margin-bottom: 4px; -webkit-overflow-scrolling: touch; position: sticky; top: calc(var(--head-h) + 52px); z-index: 4; background: var(--paper); }
 .chip { flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); font-weight: 700; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
 .chip span { font-size: 12px; color: var(--muted); font-weight: 600; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
@@ -464,3 +464,10 @@ html[data-splash] { background-color: #d32d26; animation: splash-html 0.45s ease
   .splash-card, .splash-name { animation: none; }
   .splash-eye { animation: none; opacity: 0.55; transform: translate(-50%, -50%) scale(1.2); }
 }
+
+.chip.changed[aria-pressed="false"] { border-color: var(--danger); color: var(--danger); }
+.chip.changed[aria-pressed="true"] { background: var(--danger); border-color: var(--danger); }
+.past-toggle { display: block; width: 100%; min-height: 40px; margin: 8px 0; border: 1px dashed var(--line); border-radius: 8px; background: transparent; color: var(--muted); font-size: 14px; font-weight: 700; cursor: pointer; }
+.syllabus { scroll-margin-top: calc(var(--head-h) + 12px); }
+.update-notice a { color: inherit; text-underline-offset: 3px; }
+a.btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; margin-top: 12px; }

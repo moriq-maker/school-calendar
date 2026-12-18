@@ -1,19 +1,27 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { SyllabusRow } from "@/lib/data/syllabi";
 
 const TERM = { first: "前期", second: "後期" } as const;
 
-function Syllabus({ s }: { s: SyllabusRow }) {
+function Syllabus({ s, autoOpen }: { s: SyllabusRow; autoOpen: boolean }) {
   const meta = [
     s.teacher && `担当 ${s.teacher}`,
     s.format,
     s.credits !== null && `${s.credits}単位`,
     s.sessionsPerWeek !== null && `週${s.sessionsPerWeek}コマ`,
   ].filter(Boolean);
+  // 時間割から開いたときは、その科目を開いて見える位置までスクロールする
+  useEffect(() => {
+    if (!autoOpen) return;
+    const el = document.getElementById(`syl-${s.id}`) as HTMLDetailsElement | null;
+    if (!el) return;
+    el.open = true;
+    el.scrollIntoView({ block: "start" });
+  }, [autoOpen, s.id]);
   return (
-    <details className="panel syllabus">
+    <details id={`syl-${s.id}`} className="panel syllabus">
       <summary>
         <span className="syl-title">{s.subject}</span>
         {meta.length > 0 && <span className="syl-meta">{meta.join("　")}</span>}
@@ -49,7 +57,7 @@ function Syllabus({ s }: { s: SyllabusRow }) {
 }
 
 /** 科目名・担当で絞り込める、学期ごとのシラバス一覧。 */
-export function SyllabusList({ rows }: { rows: SyllabusRow[] }) {
+export function SyllabusList({ rows, openId }: { rows: SyllabusRow[]; openId?: string }) {
   const [q, setQ] = useState("");
   const needle = q.trim().toLowerCase();
   const shown = needle
@@ -72,7 +80,7 @@ export function SyllabusList({ rows }: { rows: SyllabusRow[] }) {
         return (
           <section key={t}>
             <h2 className="h2">{TERM[t]}</h2>
-            {list.map((s) => <Syllabus key={s.id} s={s} />)}
+            {list.map((s) => <Syllabus key={s.id} s={s} autoOpen={s.id === openId} />)}
           </section>
         );
       })}
