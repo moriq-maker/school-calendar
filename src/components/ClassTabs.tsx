@@ -24,7 +24,7 @@ export function ClassTabs({ classId }: { classId: string }) {
     <nav className="tabbar" aria-label="表示の切り替え">
       <div className="tabbar-inner">
         {items.map((i) => (
-          <Link key={i.key} href={i.href} className="tab" aria-current={i.active ? "page" : undefined}>
+          <Link key={i.key} href={i.href} prefetch className="tab" aria-current={i.active ? "page" : undefined}>
             {ICONS[i.key]}
             {i.label}
           </Link>

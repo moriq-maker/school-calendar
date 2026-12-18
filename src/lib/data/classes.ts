@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { ClassInfo } from "@/lib/types";
 
@@ -26,7 +27,7 @@ export async function listClasses(fiscalYear: number): Promise<ClassInfo[]> {
   return (data as unknown as ClassRow[]).map(toInfo);
 }
 
-export async function getClass(id: string): Promise<ClassInfo | null> {
+export const getClass = cache(async (id: string): Promise<ClassInfo | null> => {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("classes")
@@ -35,4 +36,4 @@ export async function getClass(id: string): Promise<ClassInfo | null> {
     .maybeSingle();
   if (error) return null; // 不正なID形式など
   return data ? toInfo(data as unknown as ClassRow) : null;
-}
+});
