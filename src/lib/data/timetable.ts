@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { createServerSupabase } from "@/lib/supabase/server";
 import type { Term, TimetableSlot, Weekday } from "@/lib/types";
 
@@ -38,7 +39,18 @@ export async function getTimetable(classId: string, term: Term): Promise<Timetab
   return (data as SlotRow[]).map(toSlot);
 }
 
-export async function getSecondTermStart(fiscalYear: number): Promise<string | null> {
+/** そのクラスの時間割（前期・後期の両方）を1回の問い合わせで取る。 */
+export async function getClassTimetable(classId: string): Promise<TimetableSlot[]> {
+  const supabase = await createServerSupabase();
+  const { data, error } = await supabase
+    .from("timetable_slots")
+    .select("class_id, term, weekday, period, subject, teacher, room, belongings, created_at, updated_at")
+    .eq("class_id", classId);
+  if (error) throw new Error(error.message);
+  return (data as SlotRow[]).map(toSlot);
+}
+
+export const getSecondTermStart = cache(async (fiscalYear: number): Promise<string | null> => {
   const supabase = await createServerSupabase();
   const { data, error } = await supabase
     .from("terms")
@@ -47,4 +59,4 @@ export async function getSecondTermStart(fiscalYear: number): Promise<string | n
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data?.second_term_start ?? null;
-}
+});

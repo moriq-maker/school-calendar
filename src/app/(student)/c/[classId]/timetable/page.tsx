@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { TimetableGrid } from "@/components/TimetableGrid";
-import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
+import { getClassTimetable, getSecondTermStart } from "@/lib/data/timetable";
 import { listSyllabi } from "@/lib/data/syllabi";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayWeekday } from "@/lib/timetable";
@@ -20,24 +20,21 @@ export default async function TimetablePage({
   const { term: termParam } = await searchParams;
   const today = todayJst();
   const requested: Term | null = termParam === "first" || termParam === "second" ? termParam : null;
-  // 学期が指定されていれば2つの問い合わせを同時に行う（往復を1回に減らす）
-  const [secondStart, requestedSlots] = await Promise.all([
+  const [secondStart, allSlots, syllabi] = await Promise.all([
     getSecondTermStart(fiscalYearOf(today)),
-    requested ? getTimetable(classId, requested) : Promise.resolve(null),
+    getClassTimetable(classId),
+    listSyllabi(classId),
   ]);
   const current = termOf(today, secondStart);
   const term: Term = requested ?? current;
-  const [slots, syllabi] = await Promise.all([
-    requestedSlots ?? getTimetable(classId, term),
-    listSyllabi(classId),
-  ]);
+  const slots = allSlots.filter((s) => s.term === term);
   const base = `/c/${classId}/timetable`;
 
   return (
     <main>
       <div className="seg" role="group" aria-label="学期">
-        <Link href={`${base}?term=first`} aria-current={term === "first"}>前期</Link>
-        <Link href={`${base}?term=second`} aria-current={term === "second"}>後期</Link>
+        <Link href={`${base}?term=first`} prefetch aria-current={term === "first"}>前期</Link>
+        <Link href={`${base}?term=second`} prefetch aria-current={term === "second"}>後期</Link>
       </div>
       <TimetableGrid
         slots={slots}

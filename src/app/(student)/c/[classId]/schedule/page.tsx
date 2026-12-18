@@ -36,8 +36,8 @@ export default async function SchedulePage({
     <main>
       <div className="view-switch">
         <div className="seg" role="group" aria-label="表示">
-          <Link href={base} aria-current={!calendar}>一覧</Link>
-          <Link href={`${base}?view=calendar`} aria-current={calendar}>カレンダー</Link>
+          <Link href={base} prefetch aria-current={!calendar}>一覧</Link>
+          <Link href={`${base}?view=calendar`} prefetch aria-current={calendar}>カレンダー</Link>
         </div>
       </div>
       {events.length === 0 && (

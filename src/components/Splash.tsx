@@ -8,7 +8,7 @@ export function Splash() {
     <div className="splash" aria-hidden="true">
       <div className="splash-card">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/icon-512.png" alt="" width={168} height={168} />
+        <img src="/icon-splash.webp" alt="" width={168} height={168} fetchPriority="high" />
         <i className="splash-eye" style={{ left: "40.7%" }} />
         <i className="splash-eye" style={{ left: "59.4%" }} />
       </div>
