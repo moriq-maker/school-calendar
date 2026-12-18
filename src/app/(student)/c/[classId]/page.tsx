@@ -3,7 +3,7 @@ import { NextLessonCard } from "@/components/NextLessonCard";
 import { TodayLessons } from "@/components/TodayLessons";
 import { UpcomingEvents } from "@/components/UpcomingEvents";
 import { listEvents } from "@/lib/data/events";
-import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
+import { getClassTimetable, getSecondTermStart } from "@/lib/data/timetable";
 import { mergeEvents } from "@/lib/events";
 import { latestEdit, nextLesson } from "@/lib/lessons";
 import { nowHhmmJst } from "@/lib/periods";
@@ -27,12 +27,14 @@ export default async function TodayPage({
   const today = todayJst();
   const target = tomorrow ? addDays(today, 1) : today;
   const fiscalYear = fiscalYearOf(target);
-  const secondStart = await getSecondTermStart(fiscalYear);
-  const term = termOf(target, secondStart);
-  const [slots, { classEvents, schoolEvents }] = await Promise.all([
-    getTimetable(classId, term),
+  // 3つの問い合わせを同時に行う（学期は結果が揃ってから選ぶ）
+  const [secondStart, allSlots, { classEvents, schoolEvents }] = await Promise.all([
+    getSecondTermStart(fiscalYear),
+    getClassTimetable(classId),
     listEvents(classId, fiscalYearOf(today)),
   ]);
+  const term = termOf(target, secondStart);
+  const slots = allSlots.filter((s) => s.term === term);
   const events = mergeEvents(classEvents, schoolEvents);
   const groups = groupUpcoming(events, today, 14);
   const dayOff = dayOffOn(events, target);
@@ -47,8 +49,8 @@ export default async function TodayPage({
   return (
     <main>
       <div className="seg" role="group" aria-label="表示する日">
-        <Link href={base} replace aria-current={!tomorrow}>今日</Link>
-        <Link href={`${base}?day=tomorrow`} replace aria-current={tomorrow}>明日</Link>
+        <Link href={base} replace prefetch aria-current={!tomorrow}>今日</Link>
+        <Link href={`${base}?day=tomorrow`} replace prefetch aria-current={tomorrow}>明日</Link>
       </div>
       {(slotEdit || eventEdit) && !tomorrow && (
         <p className="update-notice" role="status">
