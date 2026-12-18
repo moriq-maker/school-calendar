@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { TimetableGrid } from "@/components/TimetableGrid";
 import { getSecondTermStart, getTimetable } from "@/lib/data/timetable";
+import { listSyllabi } from "@/lib/data/syllabi";
 import { fiscalYearOf, termOf } from "@/lib/term";
 import { todayWeekday } from "@/lib/timetable";
 import { todayJst } from "@/lib/today";
@@ -26,7 +27,10 @@ export default async function TimetablePage({
   ]);
   const current = termOf(today, secondStart);
   const term: Term = requested ?? current;
-  const slots = requestedSlots ?? (await getTimetable(classId, term));
+  const [slots, syllabi] = await Promise.all([
+    requestedSlots ?? getTimetable(classId, term),
+    listSyllabi(classId),
+  ]);
   const base = `/c/${classId}/timetable`;
 
   return (
@@ -35,7 +39,12 @@ export default async function TimetablePage({
         <Link href={`${base}?term=first`} aria-current={term === "first"}>前期</Link>
         <Link href={`${base}?term=second`} aria-current={term === "second"}>後期</Link>
       </div>
-      <TimetableGrid slots={slots} today={term === current ? todayWeekday(today) : null} />
+      <TimetableGrid
+        slots={slots}
+        today={term === current ? todayWeekday(today) : null}
+        classId={classId}
+        syllabi={syllabi.map((r) => ({ id: r.id, subject: r.subject }))}
+      />
     </main>
   );
 }

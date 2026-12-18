@@ -44,16 +44,19 @@ export default async function TodayPage({
   const nowDate = new Date();
   const slotEdit = latestEdit(slots, nowDate);
   const eventEdit = latestEdit(events, nowDate);
-  const notices = [slotEdit && "時間割", eventEdit && "予定"].filter(Boolean).join("・");
-
   return (
     <main>
       <div className="seg" role="group" aria-label="表示する日">
         <Link href={base} replace aria-current={!tomorrow}>今日</Link>
         <Link href={`${base}?day=tomorrow`} replace aria-current={tomorrow}>明日</Link>
       </div>
-      {notices && !tomorrow && (
-        <p className="update-notice" role="status">{notices}が更新されました</p>
+      {(slotEdit || eventEdit) && !tomorrow && (
+        <p className="update-notice" role="status">
+          {slotEdit && <Link href={`${base}/timetable`}>時間割</Link>}
+          {slotEdit && eventEdit && "・"}
+          {eventEdit && <Link href={`${base}/schedule?changed=1`}>予定</Link>}
+          が更新されました（タップで確認）
+        </p>
       )}
       {!tomorrow && <NextLessonCard next={nextLesson(todays, now)} />}
       <div className="today-grid">

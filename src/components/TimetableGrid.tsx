@@ -1,14 +1,27 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { Sheet } from "@/components/Sheet";
 import { periodTime } from "@/lib/periods";
+import { findSyllabus } from "@/lib/syllabusMatch";
 import { buildTimetableGrid } from "@/lib/timetable";
 import type { TimetableSlot, Weekday } from "@/lib/types";
 
 const DAYS = ["月", "火", "水", "木", "金"];
 
-export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today: Weekday | null }) {
+export function TimetableGrid({
+  slots,
+  today,
+  classId,
+  syllabi,
+}: {
+  slots: TimetableSlot[];
+  today: Weekday | null;
+  /** 指定すると、コマの詳細からシラバスへ移動できる（取り込みの確認画面などでは省略） */
+  classId?: string;
+  syllabi?: { id: string; subject: string }[];
+}) {
   const [picked, setPicked] = useState<TimetableSlot | null>(null);
   if (slots.length === 0) {
     return (
@@ -21,6 +34,7 @@ export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today:
   const periods = Math.max(...slots.map((s) => s.period));
   const grid = buildTimetableGrid(slots, periods);
   const t = picked ? periodTime(picked.period) : null;
+  const syllabus = picked && syllabi ? findSyllabus(picked.subject, syllabi) : undefined;
 
   return (
     <>
@@ -65,6 +79,13 @@ export function TimetableGrid({ slots, today }: { slots: TimetableSlot[]; today:
             {picked.room && <div><dt>教室</dt><dd>{picked.room}</dd></div>}
             {picked.belongings && <div><dt>持ち物</dt><dd>{picked.belongings}</dd></div>}
           </dl>
+        )}
+        {picked && classId && syllabi && (
+          syllabus ? (
+            <Link className="btn" href={`/c/${classId}/syllabus?open=${syllabus.id}`}>この科目のシラバスを見る</Link>
+          ) : (
+            <p className="month-empty">この科目のシラバスは、まだ登録されていません</p>
+          )
         )}
       </Sheet>
     </>
