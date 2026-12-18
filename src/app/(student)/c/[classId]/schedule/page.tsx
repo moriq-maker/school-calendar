@@ -19,10 +19,10 @@ export default async function SchedulePage({
   searchParams,
 }: {
   params: Promise<{ classId: string }>;
-  searchParams: Promise<{ view?: string; month?: string }>;
+  searchParams: Promise<{ view?: string; month?: string; changed?: string }>;
 }) {
   const { classId } = await params;
-  const { view, month } = await searchParams;
+  const { view, month, changed } = await searchParams;
   const today = todayJst();
   const fiscalYear = fiscalYearOf(today);
   const { classEvents, schoolEvents } = await listEvents(classId, fiscalYear);
@@ -61,7 +61,7 @@ export default async function SchedulePage({
       ) : (
         <>
           <ScrollToMonth month={currentMonth} />
-          <EventList events={events} fiscalYear={fiscalYear} now={new Date()} currentMonth={currentMonth} />
+          <EventList events={events} fiscalYear={fiscalYear} now={new Date()} currentMonth={currentMonth} initialChangedOnly={changed === "1"} />
         </>
       )}
     </main>
